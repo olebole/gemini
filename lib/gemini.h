@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2005 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # Common header definitions for the compiled gemini IRAF tasks
 #
