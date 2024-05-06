@@ -1,4 +1,4 @@
-# Copyright(c) 2006-2011 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2006-2022 Association of Universities for Research in Astronomy, Inc.
 
 procedure msreduce (inspec)
 
@@ -827,7 +827,7 @@ begin
               logfile=l_logfile, verbose=l_verbose, debug=no, force=no)
             if (nsfitcoords.status != 0) goto clean    
             nstransform (inimages='fr'//source, outspectra="tfr"//source,
-              dispaxis=1, database="", fl_stripe=no,
+              dispaxis=1, database="", reference="", fl_stripe=no,
               interptype="poly3", xlog=no, ylog=no, pixscale=1.,
               logfile=l_logfile, verbose=l_verbose, debug=no)              
             if (nstransform.status != 0) goto clean
@@ -843,7 +843,7 @@ begin
                   logfile=l_logfile, verbose=l_verbose, debug=no, force=no)
                 if (nsfitcoords.status != 0) goto clean
                 nstransform (inimages='fr'//reference, 
-                  outspectra="tfr"//reference,
+                  outspectra="tfr"//reference, reference="",
                   outpref="", dispaxis=1, database="", fl_stripe=no,
                   interptype="poly3", xlog=no, ylog=no, pixscale=1.,
                   logfile=l_logfile, verbose=l_verbose, debug=no)
