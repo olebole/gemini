@@ -1,4 +1,4 @@
-# Copyright(c) 2003-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2003-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gifringe (inimages, outimage)
 

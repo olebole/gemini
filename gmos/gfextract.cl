@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gfextract (inimage)
 
@@ -66,12 +66,12 @@ begin
     string l_exslits, l_grating, l_filter[2], l_gratingdb, l_filterdb
     string l_reference, l_bpmfile, l_gaindb, l_function, l_weights
     string l_sci_ext, l_var_ext, l_dq_ext
-    string imgsec, varsec, dqsec, slitreg[2], l_detsec[2], mdf, impaste
+    string imgsec, varsec, dqsec, slitreg[2], refreg[2], l_detsec[2], mdf
     string sci, var, dq, aptable, mdfslit, nsskysub, dqtype, tmpmef1, tmpmef2
-    string gname, fname, ffile, outroot, refroot, outlog
+    string gname, fname, ffile, outroot, refroot, outlog, impaste
     string sr_logfile, l_key_qecorrim
     string tmpin, tmpslit, tmptmpslit, tmpvar, tmpdq, tmpdqsec, tmpplane
-    string tmpplane2, tmpaccum
+    string tmpplane2, tmpaccum, scistr
     int    l_xbin, l_ybin, l_line, l_nsum, l_t_nsum, l_order, l_naxis2
     int    lmm, sx, sy, wx, width, center, xccd[2], yccd[2], slitnum
     int    sposy, slitsepp, apid, apno, detx1, detx2, dety1, dety2
@@ -87,6 +87,7 @@ begin
     bool   l_verbose, l_inter, l_recenter, l_trace, delpaste, l_fl_vardq
     bool   l_fl_gsappwave, l_fl_fixpix, l_fl_gnsskysub, l_fl_fixnc, l_fl_fixgaps
     bool   l_fl_novlap, in_qestate, resp_qestate, l_fl_fulldq
+    bool   refwarn_reg, refwarn_acc
     struct sdate, msg
 
     # Query parameters
@@ -614,6 +615,52 @@ begin
     printlog("Slit section(s): "//slitreg[1]//" "//slitreg[2], l_logfile, \
         l_verbose)
 
+    # If using a reference image, determine the slit section(s) to cut out from
+    # its DETSEC keyword; this *should* be the same region as calculated above,
+    # as long as the GMOS setup matches, but if there are any inadvertent minor
+    # differences in setup, the reference section must be used so the reference
+    # traces can be applied as expected and the extracted image dimensions will
+    # match the header DETSEC (eg. for QE corr).
+    refwarn_acc = no
+    refwarn_reg = no
+    if (refroot != "") {
+      if (imaccess(l_reference)) {
+          j=0
+          refreg[1] = ""
+          refreg[2] = ""
+          for (i=j1; i<=nslit; i+=1) {
+              j+=1
+              scistr="["//l_sci_ext//","//j//"]"
+              if (!imaccess(l_reference//scistr)) {
+                  printlog("ERROR - GFEXTRACT: "//scistr//" not found in "//\
+                           "reference", l_logfile, verbose+)
+                  goto error
+              }
+              imgets(l_reference//scistr, "DETSEC")
+              if (imgets.value != "0") {
+                  print(imgets.value) | scanf ("[%d:%d,%d:%d]", detx1, detx2, \
+                      dety1, dety2)
+                  detx1 = (detx1-1)/l_xbin + 1
+                  detx2 = detx2 / l_xbin
+                  dety1 = (dety1-1)/l_ybin + 1
+                  dety2 = dety2 / l_ybin
+                  refreg[i] = "["//detx1//":"//detx2//","\
+                                 //dety1//":"//dety2//"]"
+                  if (refreg[i] != slitreg[i]) refwarn_reg=yes
+                  slitreg[i] = refreg[i]  # replace applicable region(s)
+              } else {
+                 printlog("WARNING - GFEXTRACT: no DETSEC in "//l_reference//\
+                     scistr, l_logfile, verbose+)
+                 printlog("  Deriving section to extract from inimage instead",\
+                     l_logfile, verbose+)
+              }
+          }
+          printlog("Reference slit section(s): "//refreg[1]//" "//refreg[2], \
+                   l_logfile, l_verbose)
+      } else
+          refwarn_acc = yes
+    }
+
     # Parse the slitreg and correct for binning to obtain DETSEC
     for (i=1; i<=2; i+=1) {
         print (slitreg[i]) | scanf ("[%d:%d,%d:%d]", detx1, detx2, dety1, \
@@ -629,6 +676,22 @@ begin
         l_logfile, l_verbose)
 
     printlog("", l_logfile, l_verbose)
+
+    # Tell the user if the reference file isn't accessible to verify the region
+    # used or if its DETSEC is different from that calculated here:
+    if (refwarn_acc) {
+        printlog("WARNING - GFEXTRACT: missing reference: "//l_reference//";",\
+                 l_logfile, verbose+)
+        printlog("  assuming identical slit section(s), ie. instrument setup",\
+                 l_logfile, verbose+)
+        printlog("", l_logfile, l_verbose)
+    }
+    if (refwarn_reg) {
+        printlog("WARNING - GFEXTRACT: mismatch with reference "//\
+                 "DETSEC (different inst. setup?)", l_logfile, verbose+)
+        printlog("", l_logfile, l_verbose)
+    }
+
 
     # Now start working on the image
     #
@@ -927,10 +990,10 @@ begin
             imcopy(tmpslit//".fits[*,*,1]",
                 tmpmef1//"["//l_sci_ext//",1,append]", verbose-)
             imcopy(tmpdq, tmpmef1//"["//l_dq_ext//",1,append]", verbose-)
-            growdq(tmpmef1, tmpmef2, radius=l_grow, bitmask=16, logfile="",
+            growdq(tmpmef1, tmpmef2, radius=l_grow, bitmask=272, logfile="",
                 verbose+, >& "dev$null")
             imdelete(tmpmef1, verify-, >& "dev$null")
-            gemfix(tmpmef2, tmpmef1, method="fit1d", grow=1.5, bitmask=16,
+            gemfix(tmpmef2, tmpmef1, method="fit1d", grow=1.5, bitmask=272,
                 axis=1, order=0, low_reject=3., high_reject=3., niter=5,
                 fl_inter-, logfile="", verbose-)
             imdelete(tmpmef2, verify-, >& "dev$null")
@@ -1001,7 +1064,7 @@ begin
         gemhedit(l_outimage//"["//(nextnd+1)//"]", "IFUSLIT", i, "", delete-)
         gemhedit(l_outimage//"["//(nextnd+1)//"]", "REFPIX1", refmin, "", 
             delete-)
-        gemhedit(l_outimage//"["//(nextnd+1)//"]", "DETSEC", l_detsec[j], \
+        gemhedit(l_outimage//"["//(nextnd+1)//"]", "DETSEC", l_detsec[i], \
             "Detector section(s)",delete-)
 
         if (l_fl_vardq) {
@@ -1015,6 +1078,8 @@ begin
                 delete-)
             gemhedit(l_outimage//"["//(nextnd+2)//"]", "REFPIX1", refmin, "", 
                 delete-)
+            gemhedit(l_outimage//"["//(nextnd+2)//"]", "DETSEC", l_detsec[i], \
+                "Detector section(s)",delete-)
             gemhedit(l_outimage//"["//(nextnd+3)//"]", "EXTNAME", l_dq_ext, "",
                 delete-)
             gemhedit(l_outimage//"["//(nextnd+3)//"]", "EXTVER", j, "", 
@@ -1025,7 +1090,7 @@ begin
                 delete-)
             gemhedit(l_outimage//"["//(nextnd+3)//"]", "REFPIX1", refmin, "", 
                 delete-)
-            gemhedit(l_outimage//"["//(nextnd+3)//"]", "DETSEC", l_detsec[j], \
+            gemhedit(l_outimage//"["//(nextnd+3)//"]", "DETSEC", l_detsec[i], \
                 "Detector section(s)",delete-)
         }
         imdelete(imgsec//","//sci//","//var//","//dq, verify-, >& "dev$null")

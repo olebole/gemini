@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2015 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gsreduce(inimages)
 
@@ -444,7 +444,7 @@ begin
             l_rawpath = l_rawpath//"/"
         }
         if (!access(l_rawpath)) {
-            printlog ("ERROR - GSREDUCE: Cannot access rawpath: "//l_rawpath, \
+            printlog ("ERROR - GIREDUCE: Cannot access rawpath: "//l_rawpath, \
                 l_logfile, verbose+)
             goto clean
         }
@@ -746,7 +746,10 @@ begin
                     " do not match flatfield", l_logfile, verbose+)
                 nbad = nbad+1
             }
-            if ((igratid != gratid) || (igrtilt != grtilt)) {
+            #   KL 2020.10.08: grtilt - The new seqexec has a million digits.  
+            #                  The old seqexec has 4, hence the 0.0001 level.
+#            if ((igratid != gratid) || (igrtilt != grtilt)) {
+            if ((igratid != gratid) || (abs(igrtilt - grtilt) > 0.0001)) {
                 printlog ("ERROR - GSREDUCE: Grating ID or tilt for image: "//\
                     img//" does not match flatfield", l_logfile, verbose+)
                 nbad = nbad+1
@@ -1088,7 +1091,7 @@ begin
             if (l_fl_vardq) {
                 if ((!imaccess(l_flatim//"["//l_var_ext//"]")) \
                     || (!imaccess(l_flatim//"["//l_dq_ext//"]"))) {
-                    printlog ("WARNING - GSREDUCE: Flat field image does \
+                    printlog ("WARNING - GIREDUCE: Flat field image does \
                         not contain both VAR and DQ planes.", l_logfile, \
                         verbose+)
                     printlog ("                    Setting fl_vardq=no and \

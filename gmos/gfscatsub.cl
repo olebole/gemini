@@ -1,4 +1,4 @@
-# Copyright(c) 2015-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2015-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gfscatsub(image,mask)
 

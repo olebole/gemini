@@ -472,7 +472,7 @@ begin
         # Test the tbltype
         if (tinfo.tbltype == "fits") {
             # Copy out MDF
-            nttools.tcopy (intable=infile//"["//l_mdf_ext//"]", \
+            ttools.tcopy (intable=infile//"["//l_mdf_ext//"]", \
                 outtable=outfile//"["//l_mdf_ext//"]", \
                 verbose-)
         }
@@ -509,8 +509,7 @@ begin
             # causing it to prompt the user even in non-interactive mode.
             apfind(thisextn, nfind=l_nfind, apertures="", references="", \
                 interactive=l_fl_inter, find+, recenter-, resize-, edit+, \
-                line=l_column, nsum=l_nsum)
-                #line=l_column, nsum=l_nsum, apfind.order="increasing")
+                line=l_column, nsum=l_nsum, order="increasing")
             apscatter(thisextn, apsimg, apertures="", \
                 scatter=bkgimg, interactive=l_fl_inter, find=no, \
                 recenter=no, resize=yes, edit=no, trace=yes, fittrace=yes, \

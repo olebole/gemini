@@ -1,4 +1,4 @@
-# Copyright(c) 2011-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2011-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gqecorr (inimages)
 
@@ -1512,12 +1512,15 @@ SKIP_TESTS:
                 # Obtain the GRTILT of the refimage
                 keypar (l_input//"[0]", l_key_grtilt, silent+)
                 if (keypar.found) {
-                    ingrtilt = keypar.value
+                    ingrtilt = real(keypar.value)
                     # Obtain the GRTILT of the refimage
                     keypar (l_refimg//"[0]", l_key_grtilt, silent+)
                     if (keypar.found) {
                         # Check if they are the same
-                        if (keypar.value != ingrtilt) {
+                        #   KL 2020.10.08: This used to be a string comparison
+                        #   The new seqexec has a million digits.  The old 
+                        #   seqexec has 4, hence the 0.0001 level.
+                        if (abs(real(keypar.value) - ingrtilt) > 0.0001) {
                             # This was previously a fatal error but that
                             # prevented using an arc at a slightly different
                             # wavelength (eg. dither pos) for quick-look
@@ -2371,7 +2374,7 @@ CORRIM_EXISTS_NS:
             # Copy refimg MDF to output too
             # Send the output to dev$null because longslit data may not have
             # a MDF. Always use the refimg MDF
-            nttools.tcopy (l_refimg//"["//l_mdf_ext//"]", \
+            ttools.tcopy (l_refimg//"["//l_mdf_ext//"]", \
                 l_corrimg//"["//l_mdf_ext//"]", verbose=no, \
                 >& "dev$null")
 
@@ -2674,11 +2677,11 @@ NS_LS_SKIP:
                     if (thisobsmode == "MOS") {
                         # Obtain the MDF row number for this SCI extension
                         keypar (l_refimg//thisextn, l_key_mdfrow, silent+)
-                        printf ("%03d\n", int(keypar.value)) | \
+                        printf ("%03d", int(keypar.value)) | \
                             scan (ext_formated)
 
                     } else if (thisobsmode == "LONGSLIT") {
-                        printf ("%03d\n", kk) | scan (ext_formated)
+                        printf ("%03d", kk) | scan (ext_formated)
                     }
 
                     if (thisobsmode == "MOS" || thisobsmode == "LONGSLIT") {
@@ -3753,7 +3756,7 @@ NEXT_INIMAGE:
                 # Test the tbltype
                 if (tinfo.tbltype == "fits") {
                     # Copy out MDF
-                    nttools.tcopy (intable=l_input//"["//l_mdf_ext//"]", \
+                    ttools.tcopy (intable=l_input//"["//l_mdf_ext//"]", \
                         outtable=l_output//"["//l_mdf_ext//"]", \
                         verbose-)
                 }
