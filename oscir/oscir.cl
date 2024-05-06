@@ -1,4 +1,4 @@
-# Copyright(c) 2000-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2000-2024 Association of Universities for Research in Astronomy, Inc.
 # Package script for the oscir package
 #
 # Version: Sept 14, 2002 BR,IJ  Release v1.4
@@ -17,6 +17,8 @@
 #          Jan  30, 2015 KL     Release v1.13
 #	   Dec   7, 2015 KL	Release v1.13.1
 #          Jul  20, 2017 KL     Release v1.14
+#          Jun   8, 2022 KL     Release v1.15
+#          Apr  22, 2024 KL     Release v1.16
 #
 # load necessary packages - gemini loads most of the packages
 gemtools
