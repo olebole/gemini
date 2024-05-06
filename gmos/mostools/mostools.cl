@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # Package script for the mostools package
 #
@@ -19,6 +19,8 @@
 #	   Dec   7, 2015 KL	Release v1.13.1
 #          Apr  21, 2017 KL     Commissioning release v1.14comm
 #          Jul  20, 2017 KL     Release v1.14
+#          Jun   8, 2022 KL     Release v1.15
+#          Apr  22, 2024 KL     Release v1.16
 #
 # necessary packages - most are already loaded by gmos and gemtools
 

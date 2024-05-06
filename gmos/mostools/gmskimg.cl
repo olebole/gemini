@@ -1,4 +1,4 @@
-# Copyright(c) 2005-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2005-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # GMSKIMG - Produce a fake image for use with gmmps
 #

@@ -1,4 +1,4 @@
-# Copyright(c) 2003-2015 Association of Universities for Research in Astronomy , Inc.
+# Copyright(c) 2003-2022 Association of Universities for Research in Astronomy , Inc.
 
 procedure mdfplot (intable, instrume)
 
@@ -12,6 +12,9 @@ procedure mdfplot (intable, instrume)
 #         Aug 14, 2006  KC  fix tilt angle bug, constrain (0 < slittilt < 180)
 #         Jun 22, 2009  PG  added prompt for Instrument and added F2
 #         Aug  7, 2009  JH  clean ups and pyraf fix
+#         Dec 30, 2020  RD  added two blocks of six lines to calculate and draw
+#                           F2 slits with the correct size and tilt.
+#
 
 char      intable   {prompt="MDF FITS file be plotted"}
 char      instrume  {prompt="Instrument to use: GMOS-N, GMOS-S, F2?"}
@@ -34,6 +37,7 @@ begin
     struct l_struct
     int l_ii, l_rows, l_istr, count
     real xpos, ypos, tilt, xsize, ysize, y1, y2, x11, x12, x21, x22
+    real x1, x2, y11, y12, y21, y22
     bool l_fl_old
 
     # Local variables used for BARCODE definition
@@ -46,6 +50,7 @@ begin
     int ii
     char semster, mask_num, prog_num, program_type, tmpstr, tmp_type, semester
     int dash_loc, prg_type_offset, num_loc, max_len_types
+    int length_type
 
     max_len_types = 2
 
@@ -108,12 +113,15 @@ begin
     # Decide on the barcode
     if (l_barcode == "default") {
         dash_loc = stridx("-", l_rootname)
+        print(l_rootname)
+        print(dash_loc)
         prg_type_offset = 1
         if (dash_loc > 8) {
             dash_loc = 8
             prg_type_offset = 0
-	}
+	    }
         tmpstr = substr(l_rootname, dash_loc - 1, strlen(l_rootname))
+        print(tmpstr)
         semester = substr(tmpstr, 1, 1)
         if (semester == "A")
             l_barcode="10"
@@ -122,17 +130,20 @@ begin
 
         if (substr(tmpstr, 2, 2) == "-") {
              dash_loc = 2
-	} else {
+	    } else {
              dash_loc = 1
-	}
+	    }
         tmpstr = substr(tmpstr, dash_loc + 1, strlen(tmpstr))
+        print(tmpstr)
 
         program_type = substr(tmpstr, 1, max_len_types)
+        print(program_type)
         for (ii = 1; ii <= num_types; ii += 1) {
 
             tmp_type = type_programs[ii]
             if (tmp_type == substr(program_type, 1, strlen(tmp_type))) {
                 l_barcode = l_barcode//type_numbers[ii]
+                length_type = strlen(tmp_type)
                 break
             } else if (ii == num_types) {
                 printlog("WARNING - MDFPLOT: Cannot assign barcode", \
@@ -141,12 +152,13 @@ begin
                 goto NO_BARCODE
             }
         }
-        tmpstr = substr(tmpstr, strlen(program_type) + 1, strlen(tmpstr))
+        tmpstr = substr(tmpstr, length_type + 1, strlen(tmpstr))
+        print(tmpstr)
         if (substr(tmpstr, 1, 1) == "-") {
              dash_loc = 2
-	} else {
+	    } else {
              dash_loc = 1
-	}
+	    }
 
         prog_num = substr(tmpstr, dash_loc, strldx("-", tmpstr) - 1)
         printf("%03d\n", int(prog_num)) | scan (prog_num)
@@ -200,11 +212,19 @@ NO_BARCODE:
         if (tilt > 180.0)
             tilt = tilt - 180.
 
-        y1=ypos-ysize/2. ; y2=ypos+ysize/2.
-        x11=xpos-xsize/2.+ysize/2*(-cos(tilt/180.*3.1416))
-        x12=xpos+xsize/2.+ysize/2*(-cos(tilt/180.*3.1416))
-        x21=xpos-xsize/2.-ysize/2*(-cos(tilt/180.*3.1416))
-        x22=xpos+xsize/2.-ysize/2*(-cos(tilt/180.*3.1416))
+        if ((l_instrume == "GMOS-N") || (l_instrume == "GMOS-S")) {
+            y1=ypos-ysize/2. ; y2=ypos+ysize/2.
+            x11=xpos-xsize/2.+ysize/2*(-cos(tilt/180.*3.1416))
+            x12=xpos+xsize/2.+ysize/2*(-cos(tilt/180.*3.1416))
+            x21=xpos-xsize/2.-ysize/2*(-cos(tilt/180.*3.1416))
+            x22=xpos+xsize/2.-ysize/2*(-cos(tilt/180.*3.1416))
+        } else if (l_instrume == "F2") {
+	    x1=xpos-xsize/2. ;x2=xpos+xsize/2	
+            y11=ypos-ysize/2.+xsize/2*(cos((tilt)/180.*3.1416))
+            y12=ypos+ysize/2.+xsize/2*(cos((tilt)/180.*3.1416))
+            y21=ypos-ysize/2.-xsize/2*(cos((tilt)/180.*3.1416))
+            y22=ypos+ysize/2.-xsize/2*(cos((tilt)/180.*3.1416))
+        }
 
         if (l_ii==1) {
             if ((l_instrume == "GMOS-N") || (l_instrume == "GMOS-S"))
@@ -213,11 +233,19 @@ NO_BARCODE:
                 head("mostools$mdfplotf2.igi", nlines=3, > tmpigi)
         }
 
-        print("relo "//str(x11)//" "//str(y1), >> tmpigi)
-        print("draw "//str(x12)//" "//str(y1)//" ; draw \
-            "//str(x22)//" "//str(y2),>> tmpigi)
-        print("draw "//str(x21)//" "//str(y2)//" ; draw \
-            "//str(x11)//" "//str(y1),>> tmpigi)
+        if (l_instrume == "F2") {
+            print("relo "//str(x1)//" "//str(y11), >> tmpigi)
+            print("draw "//str(x1)//" "//str(y12)//" ; draw \
+                "//str(x2)//" "//str(y22),>> tmpigi)
+            print("draw "//str(x2)//" "//str(y21)//" ; draw \
+                "//str(x1)//" "//str(y11),>> tmpigi)
+        } else if ((l_instrume == "GMOS-N") || (l_instrume == "GMOS-S")) {
+            print("relo "//str(x11)//" "//str(y1), >> tmpigi)
+            print("draw "//str(x12)//" "//str(y1)//" ; draw \
+                "//str(x22)//" "//str(y2),>> tmpigi)
+            print("draw "//str(x21)//" "//str(y2)//" ; draw \
+                "//str(x11)//" "//str(y1),>> tmpigi)
+        }
     }
 
     type(tmpigi) | igi(append+,debug-,device="stdgraph", >>G tmpgki)

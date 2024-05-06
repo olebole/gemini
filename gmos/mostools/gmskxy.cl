@@ -1,4 +1,4 @@
-# Copyright(c) 2005-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2005-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # GMSKXY - Generate x,y MOS mask coordinates from a list of RA and Dec.
 #
