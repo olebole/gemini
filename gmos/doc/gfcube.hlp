@@ -1,4 +1,4 @@
-.help gfcube January2015 gemini.gmos
+.help gfcube April2024 gemini.gmos
 .ih
 NAME
 gfcube -- Resample extracted IFU spectra onto an x-y-lambda datacube
@@ -31,7 +31,21 @@ between fibres to produce the output cube. The default value of 8 excludes
 pixels flagged as contaminated by cosmic rays but includes existing values
 at chip gaps (DQ=16) and bad columns (DQ=1), which are better dealt with by
 spectral interpolation at an earlier reduction step. A value of 0 will use
-all available input pixels to create the interpolated cube.
+all available input pixels to create the interpolated cube. Pixels excluded
+here will not contribute to any of the output SCI, VAR or DQ arrays.
+.le
+.ls dqthresh = 0.25
+Fractional contribution from unmasked, bad input pixels above which a
+resampled output pixel is also considered contaminated, inheriting the same
+DQ bit(s). This controls the growth of bad pixel identifications due to
+interpolation. A value of 0 will flag any possible contamination, but
+spreads out the regions considered bad by an order of magnitude (with
+default sampling), into marginally-affected pixels. A value of 2 can be
+used to disable propagation of DQ from the input (allowing for interpolated
+values >1 due to Gibbs' phenomenon near the edges of Boolean blocks), while
+still giving DQ=16 at cube edge regions outside the IFU field or spectral
+range and still allowing \fIbitmask\fR to be used to ignore certain bad
+input pixels entirely.
 .le
 .ls fl_atmdisp = no
 Compensate for atmospheric dispersion (differential refraction) when
@@ -58,7 +72,9 @@ exists in the input file, it is used whether or not this flag is set,
 unless the user sets \fIbitmask\fR=0. When correcting for atmospheric
 dispersion, it is recommended to use \fIfl_dq\fR=yes, in order to identify
 which edge pixels end up blank after applying the necessary co-ordinate
-shifts as a function of wavelength.
+shifts as a function of wavelength. An output DQ array may be needed to
+facilitate subsequent co-addition of cubes, as well as for identifying
+suspect values when analyzing the data.
 .le
 .ls logfile = ""
 Name of the log file. The default value makes the task use the log file
@@ -206,6 +222,7 @@ separate DQ bits are used for each purpose in the input file; this is now
 the case when using GEMCRSPEC, after merging changes from the "gmosifudr"
 script versions on the Gemini Data Reduction User Forum. If necessary,
 input DQ can be ignored (as prior to gfcube v1.7) by setting bitmask=0.
+Full propagation of DQ bit planes from the input has been added in v1.12.
 
 Output variance values are resampled from the input in the same way as the
 main science array and then upscaled to preserve the overall S/N ratio of
