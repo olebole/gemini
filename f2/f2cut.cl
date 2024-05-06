@@ -1,4 +1,4 @@
-# Copyright(c) 2012-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2012-2022 Association of Universities for Research in Astronomy, Inc.
 
 # F2CUT - Cut spectroscopic FLAMINGOS-2 data
 # Full details of this task are given in the help file
@@ -13,6 +13,7 @@ char    gradimage   {"", prompt = "Image to use for finding slit edges using the
 char    outslitim   {"slits.fits", prompt = "Output image to be used to determine s-distortion correction (MOS)"}
 char    minsep      {"default", prompt = "Minimum separation between spectra in pixels (MOS, apfind)"}
 real    edgediff    {2.0, prompt = "Allowed difference in pixels when associating slit edges to a slit (MOS)"}
+real    offset      {0.0, prompt = "Offset to apply to MDF source positions"}
 char    refimage    {"", prompt = "Reference image for slit positions (MOS)"}
 char    database    {"", prompt = "Directory for files containing slit trace (MOS)"}
 char    logfile     {"", prompt = "Logfile"}
@@ -32,6 +33,7 @@ begin
     char    l_outslitim = ""
     char    l_minsep = ""
     real    l_edgediff
+    real    l_offset
     char    l_refimage = ""
     char    l_database = ""
     char    l_logfile = ""
@@ -55,17 +57,18 @@ begin
     int     appos, apneg, obs_date_seconds
     real    slitpos_mx, slitpos_my, slitsize_mx, slitsize_my, x_ccd, y_ccd
     real    slitsize_x, slitsize_y, x1, x2, y1, y2, dx, dy, y_cen, slitpos_y
-    real    pixscale, filter_lower, filter_upper, filter_width
+    real    pixscale, filter_lower, filter_upper, filter_width, filter_center
     real    orig_dispersion, dispersion, asecmm, grad_left_edge, mdf_left_edge 
     real    final_left_edge, grad_right_edge, mdf_right_edge, final_right_edge
     real    slit_offset_left, slit_offset_right, tolerance, xmin, xmax, ymin
     real    ymax, coeff1, coeff2, coeff3,x,n, y, tmpvalue, aplow, aphigh
     real    lsltedge, rsltedge, bpmx1, bpmx2, bpmy1, bpmy2, min_width
     real    apfind_minsep, edge[2048]
+    real    lsq_m, lsq_c
     char    tmpinlist, tmpinput, tmpoutput, tmpgradlist, tmpreflist, tmptab
     char    tmpcenter, tmpapnum, tmpdb, tmpgradpos, tmpgradneg, tmpgradleft
     char    tmpmdfleft, tmpgradright, tmpmdfright, tmptmatch, tmpbpmfile
-    char    tmpbpm, tmpdq, tmptodel, l_logfilesave
+    char    tmpbpm, tmpdq, tmptodel, l_logfilesave, tmptab2
     char    l_databasesave, badhdr, input_file, grad_file, ref_file, inimg
     char    line, input, output, phu, mdf, sci, var, dq, outsci, filterdb
     char    offsetdb, nsappwavedb, grism, filter, slit, section, mdftest
@@ -108,10 +111,14 @@ begin
     l_outslitim = outslitim
     l_minsep = minsep
     l_edgediff = edgediff
+    l_offset = offset
     l_refimage = refimage
     l_database = database
     l_logfile = logfile
     l_verbose = verbose
+
+    # CJS: Should be fine
+    apedit.radius = 5
 
     # Shared definitions, define parameters from nsheaders
     badhdr = ""
@@ -139,12 +146,13 @@ begin
     # Make temp files:
     tmpinlist = mktemp ("tmpinlist") 
     tmpgradlist = mktemp ("tmpgradlist") 
-    tmpreflist = mktemp ("tmpreflist") 
+    tmpreflist = mktemp ("tmpreflist")
     tmpinput = mktemp ("tmpinput")
     tmpoutput = mktemp ("tmpoutput")
     tmpgradpos = mktemp ("tmpgradpos")
     tmpgradneg = mktemp ("tmpgradneg")
     tmptab = mktemp ("tmptab")//".fits"
+    tmptab2 = mktemp ("tmptab")//".fits"
     tmpcenter = mktemp("tmpcenter")
     tmpapnum = mktemp("tmpapnum")
     tmpdb = mktemp("tmpdb")
@@ -713,7 +721,7 @@ begin
                 verbose+)
             goto clean
         }
-
+        
         # KL 20220216
         # Now get back that component ID that was removed in f2prepare...
         # Also, check the LYOT keyword, they are now putting filters in there.
@@ -839,8 +847,8 @@ begin
             if (longslit) {
                 x1 = 30
                 x2 = 1525
-                ix1 = int(x1)
-        		ix2 = int(x2)
+		ix1 = int(x1)
+		ix2 = int(x2)
                 printlog ("                 Using x1 = " // x1 // ", x2 = " \
                     // x2 // " and full y range to cut longslit data.", \
                     l_logfile, verbose+)
@@ -884,6 +892,7 @@ begin
                     filter_upper = real(tabpar.value)
                 }
                 usetable = no
+		filter_center = 0.5 * (filter_upper + filter_lower) * 10000
                 filter_width = filter_upper - filter_lower
             } else {
                 printlog ("ERROR - F2CUT: No value for filter width found \
@@ -990,6 +999,70 @@ begin
                 } else {
                     apfind_minsep = real(l_minsep)
                 }
+
+		# CJS 2021 July: improve slit position estimation with
+		# some linear regression. There's some duplicated code
+		# here but it avoids a total rewrite.
+		# A typical slit location is the middle
+		y_cen = ny / 2 + yoffset
+		apfind (tmpgradpos, nfind=slits, apertures="", \
+                    references="", interactive-, find+, recenter-, \
+                    resize-, edit+, line=y_cen, nsum=20., \
+                    minsep=apfind_minsep, maxsep=1000., \
+                    order="increasing", >& "dev$null")
+                match ("center", l_database // "/ap"//tmpgradpos, stop-, \
+                    > tmpcenter)
+                match ("begin", l_database // "/ap"//tmpgradpos, \
+                    stop+) | match ("aperture", "STDIN", stop-, > tmpapnum)
+                tmerge (tmpcenter // "," // tmpapnum, tmpgradleft, \
+                    option="merge", allcols+, tbltype="default", \
+                    allrows=1, extracol=0)
+                delete (tmpcenter // "," // tmpapnum, verify-, \
+                    >& "dev$null")
+		delete (l_database // "/ap"//tmpgradpos, >& "dev$null")
+
+		tcopy (input // mdf, tmptab)
+		# Match calculated left slit positions with measured ones
+		tcalc (tmptab, "slitleft", "((slitpos_mx-0.5*slitsize_mx)*" // \
+                     "0.99548+3.75662)*"//(asecmm / pixscale)//"+" // \
+		     (nx/2 + l_offset))
+		tmatch (tmptab, tmpgradleft, tmptab2, "slitleft", "c2", \
+		    20)
+		if (debug) {
+		    print ("Calculated and measured left-edge positions")
+  		    tdump (tmptab2, cdfile="dev$null", pfile="dev$null", \
+		        columns="slitleft,c2")
+		}
+                tdelete (tmpgradleft, yes, verify-, >& "dev$null")
+		tinfo (tmptab2, ttout-)
+		if (debug) print ("matched slits: " // tinfo.nrows)
+		if (tinfo.nrows > 0.5 * slits && tinfo.nrows > 2) {
+		    tcalc (tmptab2, "slitcen", \
+		        "c2+0.5*slitsize_mx*"//(asecmm / pixscale))
+		    tlinear (tmptab2, "STDOUT", "slitpos_mx", "slitcen", \
+		        > tmpcenter)
+		    scanfile1 = tmpcenter
+		    for (i=1; i<=5; i+=1) {
+		        j = fscan(scanfile1, l_struct)
+	            }
+		    print (l_struct) | scan (i, i, i, lsq_c, lsq_m)
+		    if (debug) {
+                        print ("regression slope, intercept:", lsq_m, lsq_c)
+                        tcalc (tmptab2, "regress", \
+                            lsq_c//"+"//lsq_m//"*slitpos_mx")
+			tdump (tmptab2, cdfile="dev$null", pfile="dev$null", \
+			    columns="slitpos_mx,c2,slitcen,regress")
+                    }
+                    delete (tmpcenter, verify-, >& "dev$null")
+		} else {
+		    lsq_c = 0
+		    lsq_m = 0
+                    printlog ("WARNING - F2CUT: Insufficient number of slit \
+                        matches to perform regression", l_logfile, \
+                        verbose+)
+                }
+                tdelete (tmptab, yes, verify-, >& "dev$null")
+                tdelete (tmptab2, yes, verify-, >& "dev$null")
 	    }
         }
 
@@ -1073,15 +1146,18 @@ begin
                     # at a y pixel position of y_ccd (determined below) and
                     # comparing that value with x_ccd. Both slitpos_mx and
                     # x_ccd are in mm.
-                    x_ccd = (slitpos_mx * 1.00035894) - 0.86698091
+                    #x_ccd = (slitpos_mx * 1.00035894) - 0.86698091
 
 		    # Based on June 2017 data
-		    #x_ccd = (slitpos_mx * 0.99548) + 3.75662
+		    x_ccd = (slitpos_mx * 0.99548) + 3.75662
 
                     # Convert x_ccd and y_ccd from mm to pixels. asecmm is
                     # measured in arcsec/mm and pixscale is measured in
                     # arcsec/pixel
-                    x_ccd = (x_ccd * asecmm / pixscale) + (nx / 2)
+                    x_ccd = (x_ccd * asecmm / pixscale) + (nx / 2) + l_offset
+		    if (lsq_m > 0) {
+		        x_ccd = lsq_m * slitpos_mx + lsq_c
+	            }
                     y_ccd = (slitpos_my * asecmm / pixscale) + (ny / 2)
 
                     if (debug)
@@ -1100,7 +1176,13 @@ begin
                     dy = y2 - y1
                     y_cen = y1 + (dy / 2)
                     iy1 = int(y1)
+		    if (iy1 < 1) {
+		        iy1 = 1
+                    }
                     iy2 = int(y2)
+		    if (iy2 > 2048) {
+                        iy2 = 2048
+	            }
 
                     if (debug) {
                         print ("TIMESTAMP: calling apfind for left slit edges")
@@ -1425,11 +1507,10 @@ begin
                                 edge")
                             date "+%H:%M:%S.%N"
                         }
-
                         aptrace (tmpgradpos, apertures=appos, \
                             references=tmpgradpos, interactive=seeplot, \
                             find-, recenter-, resize+, edit-, trace+, \
-                            fittrace-, line=y_cen, nsum=20, step=10, nlost=3, \
+                            fittrace+, line=y_cen, nsum=20, step=10, nlost=3, \
                             function="legendre", order=3, \
                             sample=iy1 // ":" // iy2, naverage=1, niterate=0, \
                             low_reject=3., high_reject=3., grow=0., \
@@ -1538,7 +1619,6 @@ begin
                                 " " // ord // " " // ymin // " " // ymax // \
                                 " " // coeff1 // " " // coeff2 // " " // \
                                 coeff3)
-
 			xmin = 10
 			xmax = -10
 			for (iy = iy1; iy <= iy2; iy +=1 ){
@@ -1618,9 +1698,9 @@ begin
 
                         # The following entry in the bpm pixel file will mask
                         # everything to the right of the right slit edge in the
-                        # cut slit frame 
+                        # cut slit frame; "+2" keeps edge pixel unflagged
 			for (iy = iy1; iy <= iy2; iy += 1) {
-			    x1 = edge[iy] + final_right_edge + aphigh - ix1 + 1
+			    x1 = edge[iy] + final_right_edge + aphigh - ix1 + 2
 			    print (int(x1), (ix2-ix1+1), (iy-iy1+1), (iy-iy1+1), \
 			        >> tmpbpmfile)
 			}
@@ -1634,11 +1714,10 @@ begin
                                 edge")
                             date "+%H:%M:%S.%N"
                         }
-
                         aptrace (tmpgradneg, apertures=apneg, \
                             references=tmpgradneg, interactive=seeplot, \
                             find-, recenter-, resize+, edit-, trace+, \
-                            fittrace-, line=y_cen, nsum=20, step=10, nlost=3, \
+                            fittrace+, line=y_cen, nsum=20, step=10, nlost=3, \
                             function="legendre", order=3, \
                             sample=iy1 // ":" // iy2, naverage=1, niterate=0, \
                             low_reject=3., high_reject=3., grow=0., \
@@ -1782,9 +1861,9 @@ begin
 
                         # The following entry in the bpm pixel file will mask
                         # everything to the right of the right slit edge in the
-                        # cut slit frame 
+                        # cut slit frame; "+2" keeps edge pixel unflagged
 			for (iy = iy1; iy <= iy2; iy += 1) {
-			    x1 = edge[iy]+final_right_edge+aphigh-ix1+1
+			    x1 = edge[iy] + final_right_edge + aphigh - ix1 + 2
 			    print (int(x1), (ix2-ix1+1), (iy-iy1+1), (iy-iy1+1), \
 			        >> tmpbpmfile)
 			}
@@ -1867,7 +1946,9 @@ NEXTSLIT:
 
                 # Delete the temporary files used in this loop
                 delete (tmpgradleft // "," // tmpmdfleft // "," // \
-                    tmpgradright // "," // tmpmdfright, verify-, \
+                    tmpgradright // "," // tmpmdfright // "," // \
+		    l_database // "/ap" // tmpgradpos // "," // \
+		    l_database // "/ap" // tmpgradneg, verify-, \
                     >& "dev$null")
             }
 
@@ -2102,7 +2183,7 @@ NEXTSLIT:
 
                 # If a gradient image was used, create the output slit image,
                 # which will be used to determine the s-distortion correction
-                if (usegrad) {
+                if (usegrad && first) {
 
                     # Create the output slit image
                     if (extver == 1) {
@@ -2168,7 +2249,10 @@ NEXTSLIT:
         gemhedit (output // phu, "GEM-TLM", gemdate.outdate, \
             "UT Last modification with GEMINI", delete-)
 
-        if (usegrad) {
+        gemhedit (output // phu, "WAVELENG", filter_center, \
+            "Central wavelength", delete-)
+
+        if (usegrad && first) {
             gemhedit (l_outslitim // phu, "NSCIEXT", extver, \
                 "Number of science extensions", delete-)
             gemhedit (l_outslitim // phu, "F2CUT", gemdate.outdate, \

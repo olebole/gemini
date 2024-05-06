@@ -1,10 +1,10 @@
-# Copyright(c) 2010-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2010-2024 Association of Universities for Research in Astronomy, Inc.
 
 # F2INFOMOS - Description of the tasks used to reduce FLAMINGOS-2 MOS data
 
 procedure f2infomos
 
-char version {"20Jul2017", prompt = "Package version date"}
+char version {"22Apr2024", prompt = "Package version date"}
 
 begin
 

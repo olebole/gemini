@@ -1,4 +1,4 @@
-.help f2cut October2013 gemini.f2
+.help f2cut June2022 gemini.f2
 .ih
 NAME
 f2cut -- Cut spectroscopic FLAMINGOS-2 data
@@ -66,6 +66,11 @@ between the offsets should be zero, meaning that the edges found using the
 gradient image \fIgradimage\fR belong to the same particular slit in the
 MDF. In practice, the difference between the offsets is less than 0.1 pixels.
 Troublesome slits will have a difference greater than this.
+.le
+.ls offset = 0.0
+An offset (in pixels) to apply to the slit positions in the MDF before
+attempting to match them to the slit edges found in the gradient image
+\fIgradimage\fR.
 .le
 .ls refimage = ""
 The reference image containing an MDF that has columns describing the location
@@ -146,7 +151,12 @@ For MOS data, the regions used to cut the data can be found by using either the
 If a dark subtracted flat image is provided to the \fIgradimage\fR parameter,
 the image is convolved with a gradient filter and the positive and negative
 gradients are found, providing peaks that correspond to the edges of the
-slits. The closest peak (from an initial selection of peaks found in the
+slits. Linear regression is performed between the locations of the positive
+gradients in the image and the estimated locations of the left slit edges
+from the MDF in order to provide more accurate estimates that account for
+shifts in the instrument which could otherwise result in mismatches when
+each slit edge is assigned to a slit in the MDF.
+The closest peak (from an initial selection of peaks found in the
 gradient image \fIgradimage\fR within 0.75 times the slit width) to the
 calculated slit edge position as determined from the MDF is associated to that
 slit. The edges of the slits are then traced to determine the full extent of

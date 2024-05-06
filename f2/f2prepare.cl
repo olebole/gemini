@@ -1,4 +1,4 @@
-# Copyright(c) 2010-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2010-2022 Association of Universities for Research in Astronomy, Inc.
 
 # F2PREPARE - Prepare raw FLAMINGOS-2 data for reduction
 # Full details of this task are given in the help file
@@ -60,6 +60,7 @@ begin
     char    l_key_filter = ""
     char    l_key_lnrs = ""
     char    l_key_camera = ""
+    char    l_key_grating = ""
     char    l_key_fpmask = ""
     char    l_key_dispaxis = ""
     char    l_key_section = ""
@@ -68,7 +69,8 @@ begin
     char    l_key_yoff = ""
     char    l_key_date = ""
 
-    char    l_filter, l_filter1, l_filter2, l_temp, tmpfile, tmpfile2, tmparray
+    char    l_filter, l_filter1, l_filter2, l_grating
+    char    l_temp, tmpfile, tmpfile2, tmparray
     char    in[1000], inpath[1000], out[1000], expr, keyfound
     char    tmpsci, tmpvar, tmpdq, tmpinimage, tmpheader, tmpchk1, tmpchk2
     int     i, nimages, noutimages, maxfiles, nbad, junk, lines1, lines2
@@ -135,6 +137,8 @@ begin
     if ("" == l_key_lnrs) badhdr = badhdr + " key_lnrs"
     junk = fscan (nsheaders.key_camera, l_key_camera)
     if ("" == l_key_camera) badhdr = badhdr + " key_camera"
+    junk = fscan (nsheaders.key_grating, l_key_grating)
+    if ("" == l_key_grating) badhdr = badhdr + " key_grating"
     junk = fscan (nsheaders.key_fpmask, l_key_fpmask)
     if ("" == l_key_fpmask) badhdr = badhdr + " key_fpmask"
     junk = fscan (nsheaders.key_dispaxis, l_key_dispaxis)
@@ -463,6 +467,7 @@ begin
     }
     if (l_bpm == "")
         l_bpm = "none"
+    print("BPM ", l_bpm)
 
     # Check to make sure BPM and input images are same size
     if (l_bpm != "none") {
@@ -506,8 +511,7 @@ begin
 
     i = 1
     while (i <= nimages) {
-        update_keyword = no
-
+	update_keyword = no
         # Create tmp FITS file names used within this loop
         tmpsci = mktemp ("tmpsci")
         tmpvar = mktemp ("tmpvar")
@@ -724,12 +728,18 @@ begin
                     goto clean
                 }
             }
+            keypar (in[i] //"[0]", l_key_grating, silent+, >& "dev$null")
+            if (keypar.found)
+                l_grating = str(keypar.value)
 
             if (substr (l_filter2, strlen (l_filter2) - 5, \
                 strlen (l_filter2) - 4) == "_G")
                 l_filter2 = substr (l_filter2, 1, (strlen (l_filter2) - 6))
+            if (substr (l_grating, strlen (l_grating) - 5, \
+                strlen (l_grating) - 4) == "_G")
+                l_grating = substr (l_grating, 1, (strlen (l_grating) - 6))
 
-            if (l_filter2 == "DK" || l_filter2 == "Dark") {
+            if (l_filter2 == "DK" || l_filter2 == "Dark" || l_grating == "DK") {
                 if (l_fl_dark_mdf) {
                     # Add an MDF to the dark
                     printlog ("WARNING - F2PREPARE: " // in[i] // " is a \
@@ -973,7 +983,6 @@ begin
         }
 
         if (!alreadyfixed[i]) {
-
             # Copy the original WCS in the pixel data extensions to the PHU, if
             # it exists. This allows the original WCS to be stored, since
             # nsappwave updates the WCS in the pixel data extensions,
@@ -1148,6 +1157,10 @@ begin
                 }
             }
 
+            keypar (in[i] //"[0]", l_key_grating, silent+, >& "dev$null")
+            if (keypar.found)
+                l_grating = str(keypar.value)
+
             # First rename the HK_G0806_good filter to HK_G0806
             if (l_filter1 == "HK_G0806_good")
                 l_filter1 = "HK_G0806"
@@ -1172,9 +1185,13 @@ begin
             if (substr (l_filter2, strlen (l_filter2) - 5, \
                 strlen (l_filter2) - 4) == "_G")
                 l_filter2 = substr (l_filter2, 1, (strlen (l_filter2) - 6))
+            if (substr (l_grating, strlen (l_grating) - 5, \
+                strlen (l_grating) - 4) == "_G")
+                l_grating = substr (l_grating, 1, (strlen (l_grating) - 6))
 
             # If FILTER2 is the dark filter, set FILTER equal to "Dark"
-            if (l_filter2 == "DK" || l_filter2 == "Dark") {
+            # Also if the grating is "DK" then we've got a genuine dark
+            if (l_filter2 == "DK" || l_filter2 == "Dark" || l_grating == "DK") {
                 l_filter1 = ""
                 l_filter2 = "Dark"
             }
