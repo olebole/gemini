@@ -1,4 +1,4 @@
-# Copyright(c) 2003-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2003-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # Package script for the gnirs package
 #
@@ -59,6 +59,8 @@ task nfcube=gnirs$nfcube.cl
 task nxdisplay=gnirs$nxdisplay.cl
 task nvnoise=gnirs$nvnoise.cl
 task nstelluric=gnirs$nstelluric.cl
+task nfnormslices=gnirs$nfnormslices.cl
+task nfapsum=gnirs$nfapsum.cl
 
 # Cookbooks
 task gnirsinfo=gnirs$gnirsinfo.cl

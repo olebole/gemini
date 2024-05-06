@@ -1,0 +1,120 @@
+.help nfapsum April2024 gemini.gnirs
+.ih
+NAME
+nfapsum -- Integrate flux over extensions (spatially) to produce a 1D spectrum
+.ih
+USAGE   
+nfapsum inimages
+.ih
+PARAMETERS
+.ls inimages
+List of input files containing 1D or 2D spectra, each with a wavelength axis
+that must match the others.
+.le
+.ls outspectrum = ""
+Filename of output spectrum.
+.le
+.ls outprefix = "i"
+Prefix for output spectra. Names of output files are the names of the input
+images with a prefix attached. \fIoutprefix\fR is used if \fIoutspectrum\fR="".
+.le
+.ls extrange = "1-"
+Range of SCI extension versions to sum over (all by default).
+.le
+.ls fl_vardq = yes
+Create variance and data quality extensions in the output file?
+.le
+.ls logfile = ""
+Name of logfile. If empty, then the package logfile (gnirs.logfile) is used.
+.le
+.ls verbose = yes
+Verbose output?
+.le
+.ls status = 0
+Exit status.  Equal to 0 for proper completion, greater than 0 if an error 
+occurred.
+.le
+
+.ce
+Parameters from NSHEADERS
+
+The following values are read from gnirs.nsheaders
+.ls key_dispaxis
+Header keyword for dispersion axis.
+.le
+.ls sci_ext
+Name of science extension.
+.le
+.ls var_ext
+Name of variance extension.
+.le
+.ls dq_ext
+Name of data quality extension.
+.le
+.ih 
+DESCRIPTION 
+
+NFAPSUM simply sums flux over multiple image slices and/or files to produce a
+1D spectrum of the source. It is primarily intended for use with standard star
+observations. The input files should have been rectified with NSTRANSFORM and
+may still be 2-dimensional or have been pre-extracted to 1D (more optimally)
+with NSEXTRACT, which is the canonical usage. Currently, extraction of a
+spectrum from the 3D output of NFCUBE (which is the ideal scenario) would
+require external software, but the combination of NSEXTRACT + NFAPSUM is
+expected to give good enough S/N for standard star data.
+
+Simple summation over slices without prior extraction can be useful for
+comparison with NSEXTRACT + NFAPSUM, eg. to check that all the incident flux
+gets captured by a given set of extraction parameters where absolute
+calibration is needed. Since it gives excessive weight to large areas of blank
+sky, however, with no independent background estimation, it is both noisy and
+can greatly amplify small changes in the sky level between exposures.
+
+Any pixels flagged as bad in the input files get excluded from the summation
+(except for saturated or non-linear bits and pixels where the summation was
+incomplete at a previous invocation; see example 3 below). This loss of
+information is not correctable by scaling, without knowing the distribution of
+source flux, so the corresponding output pixel gets assigned DQ=128. In
+practice, the resulting summation is likely to be minimally affected (or even
+unaffected), unless bad input pixel(s) happen to coincide with peaks in
+intensity, especially where a number of slices and exposures get
+co-added. Output pixels for which there are no good input pixels, eg. at the
+ends of the spectra, get DQ=8 (which differs from the usual Gemini IRAF DQ
+convention, but is what other GNIRS scripts use).
+
+.ih
+EXAMPLES
+
+1. Integrate over the central 7 image slices for a list of standard star
+exposures:
+
+.nf
+    cl> nfapsum @stdlist extrange="8-14"
+.fi
+
+2. Do the same thing as in 1), but using NSEXTRACT to derive a more optimal 1D
+spectrum for each image slice before co-adding the slices & exposures:
+
+.nf
+    cl> nsextract @stdlist ylevel=0.01 bgsample="-11:-6,6:11" tr_niter=3
+    cl> nfapsum x@stdlist extrange="8-14"
+.fi
+
+3. Co-add exposures over different ranges of slices, to accomodate spatial
+dithering on the IFU:
+
+.nf
+    cl> nfapsum file1 extrange="6-12"
+    cl> nfapsum file2 extrange="10-16"
+    cl> nfapsum ifile1,ifile2
+.fi
+
+.ih
+REVISIONS
+.ih
+LIMITATIONS
+The input images must be in multi-extension FITS format.
+.ih
+SEE ALSO
+nsextract, nsstack, nscombine
+.endhelp
