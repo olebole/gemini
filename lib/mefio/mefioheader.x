@@ -825,7 +825,6 @@ bool ldebug
 pointer ep
 pointer imp #image pointer
 pointer megetep()
-int imaccf()
 pointer megphu() # get PHU
 errchk imgeti()
 
