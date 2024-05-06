@@ -202,7 +202,7 @@ begin
     }
 
     # if they want the output fake image then 
-    # the input image must be defined
+    # the input image must be defined
     # the input image must exist
     # if the output image name is not defined then set it to prefix//inimage
     # if the output image name is not defined and the prefix is not defined 
