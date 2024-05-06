@@ -501,15 +501,15 @@ int i
 begin
 	
 	call eprintf("pvoid = 0x%x, dumplen=%d")
-	call pargi(pvoid)
+	call pargl(pvoid)
 	call pargi(bytesize)
 	for (i = 0; i < bytesize; i = i+1)
 	{
 		call eprintf("Memc[P2C(0x%x + %2d)] = %10d (0x%10x) \n")
-		call pargi(pvoid)
+		call pargl(pvoid)
 		call pargi(i)
-		call pargi(Memc[P2C(pvoid+i)]);
-		call pargi(Memc[P2C(pvoid+i)]);
+		call pargs(Memc[P2C(pvoid+i)]);
+		call pargs(Memc[P2C(pvoid+i)]);
 	}	
 	
 end
