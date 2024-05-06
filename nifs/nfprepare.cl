@@ -1,4 +1,4 @@
-# Copyright(c) 2006-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2006-2022 Association of Universities for Research in Astronomy, Inc.
 
 # NFPREPARE - Pre-process NIFS data
 #
@@ -717,6 +717,8 @@ begin
 
             tdelete (tmparray, go_ahead+, verify-, >& "dev$null")
 
+            # old-seqexec BIASPWR is 3., new seqexec 3.299
+            # Change noticed in Jan 2020.  Value of 3.299 added to LUT.
             expr = "abs( bias - abs ( " // biasvolt // " )) < 0.1"
             if (debug) print (expr)
             tselect (intable = l_arraytable, outtable = tmparray, expr = expr)
