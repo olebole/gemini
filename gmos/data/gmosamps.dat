@@ -1,7 +1,7 @@
 # Database of GMOS CCD amplifier properties
 #
 # Values for older GMOS detectors are found in gmosamps-20060831.dat &
-# gmosamps-20150826.dat, gmosamps-20170224.dat
+# gmosamps-20150826.dat, gmosamps-20170224.dat, gmosamps-20231214.dat
 #
 # Note: If adding more lines of information,
 #       please make sure there is no whitespace
@@ -58,47 +58,47 @@ fast high 5.09  8.80  501.  "BI13-18-4k-2, 1"
 fast low  1.95  6.79  499.  "BI13-18-4k-2, 1"
 
 # GMOS-S
-# Hamamatsu upgrades (12 AMPS) (2015sep14) #hcode
+# Hamamatsu upgrades (12 AMPS) (GG, 2024jan22) #hcode
 # Amplifier names in order of 'engineering' readout
 # EXTs in order they are read out in a raw image
-# Updated slow/low(all), fast/low(all)
+# Updated slow/low, fast/low and fast/high
 #EXT 1-4 CCDr  #hcode
-slow low  1.834  4.04   730.  "BI5-36-4k-2, 4"
-fast high 5.183  8.07  2909.  "BI5-36-4k-2, 4"
-fast low  1.556  5.49   841.  "BI5-36-4k-2, 4"
-slow low  1.874  4.28   633.  "BI5-36-4k-2, 3"
-fast high 5.300  8.85  2932.  "BI5-36-4k-2, 3"
-fast low  1.593  6.35   856.  "BI5-36-4k-2, 3"
-slow low  1.878  4.24   897.  "BI5-36-4k-2, 2"
-fast high 5.330  9.13  2854.  "BI5-36-4k-2, 2"
-fast low  1.592  7.10  1040.  "BI5-36-4k-2, 2"
-slow low  1.852  4.21   500.  "BI5-36-4k-2, 1"
-fast high 5.240  8.93  2811.  "BI5-36-4k-2, 1"
-fast low  1.566  6.68   819.  "BI5-36-4k-2, 1"
+slow low  1.943  4.05   512.  "BI11-41-4k-2, 4"
+fast high 5.518  9.06  2976.  "BI11-41-4k-2, 4"
+fast low  1.652  5.19  1033.  "BI11-41-4k-2, 4"
+slow low  2.020  4.20   360.  "BI11-41-4k-2, 3"
+fast high 5.719  10.45 2945.  "BI11-41-4k-2, 3"
+fast low  1.715  6.37   796.  "BI11-41-4k-2, 3"
+slow low  2.016  4.29   312.  "BI11-41-4k-2, 2"
+fast high 5.708  10.19 2821.  "BI11-41-4k-2, 2"
+fast low  1.711  6.93   910.  "BI11-41-4k-2, 2"
+slow low  2.038  4.22   331.  "BI11-41-4k-2, 1"
+fast high 5.758  11.74 2691.  "BI11-41-4k-2, 1"
+fast low  1.719  7.01   547.  "BI11-41-4k-2, 1"
 #EXT 5-8 CCDg  #hcode
-slow low  1.908  3.90   905.  "BI11-33-4k-1, 4"
-fast high 5.407  8.02  3252.  "BI11-33-4k-1, 4"
-fast low  1.634  5.77  2172.  "BI11-33-4k-1, 4"
-slow low  1.933  4.24   495.  "BI11-33-4k-1, 3"
-fast high 5.459  8.62  3091.  "BI11-33-4k-1, 3"
-fast low  1.648  7.38  2114.  "BI11-33-4k-1, 3"
-slow low  1.840  4.07   760.  "BI11-33-4k-1, 2"
-fast high 5.225  8.59  3272.  "BI11-33-4k-1, 2"
-fast low  1.582  6.14  2551.  "BI11-33-4k-1, 2"
-slow low  1.878  4.29   990.  "BI11-33-4k-1, 1"
-fast high 5.334  8.35  3334.  "BI11-33-4k-1, 1"
-fast low  1.613  5.19  2682.  "BI11-33-4k-1, 1"
+slow low  1.787  4.22  1073.  "BI13-19-4k-3, 4"
+fast high 5.100  9.52  3584.  "BI13-19-4k-3, 4"
+fast low  1.531  5.46  3260.  "BI13-19-4k-3, 4"
+slow low  1.787  3.59   158.  "BI13-19-4k-3, 3"
+fast high 5.082  7.99  3020.  "BI13-19-4k-3, 3"
+fast low  1.525  5.24  1856.  "BI13-19-4k-3, 3"
+slow low  1.745  3.68   108.  "BI13-19-4k-3, 2"
+fast high 4.956  9.46  3193.  "BI13-19-4k-3, 2"
+fast low  1.498  5.82  2278.  "BI13-19-4k-3, 2"
+slow low  1.798  3.79   776.  "BI13-19-4k-3, 1"
+fast high 5.091  11.27 3451.  "BI13-19-4k-3, 1"
+fast low  1.533  5.20  3065.  "BI13-19-4k-3, 1"
 #EXT 9-12 CCDb  #hcode
-slow low  1.813  4.15   230.  "BI12-34-4k-1, 4"
-fast high 5.120  9.34  3058.  "BI12-34-4k-1, 4"
-fast low  1.549  7.72   893.  "BI12-34-4k-1, 4"
-slow low  1.724  3.61   525.  "BI12-34-4k-1, 3"
-fast high 4.894  7.99  3003.  "BI12-34-4k-1, 3"
-fast low  1.478  7.88  1445.  "BI12-34-4k-1, 3"
-slow low  1.761  3.72   470.  "BI12-34-4k-1, 2"
-fast high 5.129  8.30  3078.  "BI12-34-4k-1, 2"
-fast low  1.545  6.80  1322.  "BI12-34-4k-1, 2"
-slow low  1.652  3.53   795.  "BI12-34-4k-1, 1"
-fast high 4.828  7.94  3078.  "BI12-34-4k-1, 1"
-fast low  1.445  6.36  1856.  "BI12-34-4k-1, 1"
+slow low  1.770  3.53   507.  "BI12-34-4k-1, 4"
+fast high 5.082  7.83  3033.  "BI12-34-4k-1, 4"
+fast low  1.549  9.57   920.  "BI12-34-4k-1, 4"
+slow low  1.681  3.39   525.  "BI12-34-4k-1, 3"
+fast high 4.825  8.48  2963.  "BI12-34-4k-1, 3"
+fast low  1.478  5.39  1449.  "BI12-34-4k-1, 3"
+slow low  1.699  3.67   497.  "BI12-34-4k-1, 2"
+fast high 4.893  7.96  3037.  "BI12-34-4k-1, 2"
+fast low  1.545  5.10  1324.  "BI12-34-4k-1, 2"
+slow low  1.594  3.39   514.  "BI12-34-4k-1, 1"
+fast high 4.581  8.85  3046.  "BI12-34-4k-1, 1"
+fast low  1.445  4.66  1890.  "BI12-34-4k-1, 1"
 

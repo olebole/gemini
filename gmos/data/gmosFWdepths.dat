@@ -79,3 +79,21 @@
 112054.  | BI12-34-4k-1, 3 | S10892 | GMOS + Hamamatsu_new | GMOS-S
 114605.  | BI12-34-4k-1, 2 | S10892 | GMOS + Hamamatsu_new | GMOS-S
 106966.  | BI12-34-4k-1, 1 | S10892 | GMOS + Hamamatsu_new | GMOS-S
+
+# GMOS-S, Hamamatsu CCDs -  2023 upgrade
+======================================
+# 2024-01-18 GG 
+======================================
+125326.  | BI11-41-4k-2, 4 | S10892 | GMOS + Ham-2 | GMOS-S
+130550.  | BI11-41-4k-2, 3 | S10892 | GMOS + Ham-2 | GMOS-S
+130389.  | BI11-41-4k-2, 2 | S10892 | GMOS + Ham-2 | GMOS-S
+131823.  | BI11-41-4k-2, 1 | S10892 | GMOS + Ham-2 | GMOS-S
+114230.  | BI13-19-4k-3, 4 | S10892 | GMOS + Ham-2 | GMOS-S
+115900.  | BI13-19-4k-3, 3 | S10892 | GMOS + Ham-2 | GMOS-S
+113239.  | BI13-19-4k-3, 2 | S10892 | GMOS + Ham-2 | GMOS-S
+115493.  | BI13-19-4k-3, 1 | S10892 | GMOS + Ham-2 | GMOS-S
+116744.  | BI12-34-4k-1, 4 | S10892 | GMOS + Ham-2 | GMOS-S
+111018.  | BI12-34-4k-1, 3 | S10892 | GMOS + Ham-2 | GMOS-S
+112550.  | BI12-34-4k-1, 2 | S10892 | GMOS + Ham-2 | GMOS-S
+105466.  | BI12-34-4k-1, 1 | S10892 | GMOS + Ham-2 | GMOS-S
+

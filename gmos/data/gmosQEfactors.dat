@@ -166,6 +166,37 @@ BI12-34-4k-1 | CCD3 | 7 | -1.25086490e-22     | GMOS-S | S10892 | GMOS + Hamamat
 BI12-34-4k-1 | CCD3 | 8 |  5.06582071e-27     | GMOS-S | S10892 | GMOS + Hamamatsu_new | SPEC | RELATIVE 
 BI12-34-4k-1 | CCD3 | 9 | -8.99166534e-32     | GMOS-S | S10892 | GMOS + Hamamatsu_new | SPEC | RELATIVE
 
+# Hamamatsu CCDs upgraded 2023 - GG 20240213
+BI11-41-4k-2 | CCD1 | 0 |	155.216     	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI11-41-4k-2 | CCD1 | 1 |	-0.17699	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI11-41-4k-2 | CCD1 | 2 |	8.4419e-05	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI11-41-4k-2 | CCD1 | 3 |	-2.19347e-08	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI11-41-4k-2 | CCD1 | 4 |	3.3997e-12	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI11-41-4k-2 | CCD1 | 5 |	-3.21076e-16	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI11-41-4k-2 | CCD1 | 6 |	1.79021e-20	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI11-41-4k-2 | CCD1 | 7 |	-5.29298e-25	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI11-41-4k-2 | CCD1 | 8 |	6.09892e-30	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI11-41-4k-2 | CCD1 | 9 |	0.0     	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI13-19-4k-3 | CCD2 | 0 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI13-19-4k-3 | CCD2 | 1 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI13-19-4k-3 | CCD2 | 2 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI13-19-4k-3 | CCD2 | 3 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI13-19-4k-3 | CCD2 | 4 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI13-19-4k-3 | CCD2 | 5 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI13-19-4k-3 | CCD2 | 6 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI13-19-4k-3 | CCD2 | 7 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI13-19-4k-3 | CCD2 | 8 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI13-19-4k-3 | CCD2 | 9 |       1               | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE 
+BI12-34-4k-1 | CCD3 | 0 |	27.1917	        | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI12-34-4k-1 | CCD3 | 1 |	-0.0307267	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI12-34-4k-1 | CCD3 | 2 |	1.42282e-05	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI12-34-4k-1 | CCD3 | 3 |	-3.20322e-09	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI12-34-4k-1 | CCD3 | 4 |	3.12246e-13	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI12-34-4k-1 | CCD3 | 5 |	6.00626e-18	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI12-34-4k-1 | CCD3 | 6 |	-4.1744e-21	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI12-34-4k-1 | CCD3 | 7 |	3.48021e-25	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI12-34-4k-1 | CCD3 | 8 |	-9.67463e-30	| GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
+BI12-34-4k-1 | CCD3 | 9 |	0.0	        | GMOS-S | S10892 | GMOS + Ham-2 | SPEC | RELATIVE
 
 ##########################
 # Imaging
@@ -239,3 +270,24 @@ BI12-34-4k-1 | CCD3 | 1.027 | GMOS-S | S10892 | GMOS + Hamamatsu_new | open | i_
 BI5-36-4k-2  | CCD1 | 1.024 | GMOS-S | S10892 | GMOS + Hamamatsu_new | open | z_G0328 | IMAGE | RELATIVE
 BI11-33-4k-1 | CCD2 | 1.0   | GMOS-S | S10892 | GMOS + Hamamatsu_new | open | z_G0328 | IMAGE | RELATIVE
 BI12-34-4k-1 | CCD3 | 1.12 | GMOS-S | S10892 | GMOS + Hamamatsu_new` | open | z_G0328 | IMAGE | RELATIVE
+
+# GMOS-S Hamamatsu detectors upgraded 2023 - GG 2024feb19
+BI11-41-4k-2 | CCD1 |	0.766	| GMOS-S | S10892 | GMOS + Ham-2 | open | u_G0332 | IMAGE | RELATIVE 
+BI13-19-4k-3 | CCD2 |	1.0	    | GMOS-S | S10892 | GMOS + Ham-2 | open | u_G0332 | IMAGE | RELATIVE 
+BI12-34-4k-1 | CCD3 |	1.033	| GMOS-S | S10892 | GMOS + Ham-2 | open | u_G0332 | IMAGE | RELATIVE 
+
+BI11-41-4k-2 | CCD1 |	1.061	| GMOS-S | S10892 | GMOS + Ham-2 | open | g_G0325 | IMAGE | RELATIVE 
+BI13-19-4k-3 | CCD2 |	1.0	    | GMOS-S | S10892 | GMOS + Ham-2 | open | g_G0325 | IMAGE | RELATIVE 
+BI12-34-4k-1 | CCD3 |	1.007	| GMOS-S | S10892 | GMOS + Ham-2 | open | g_G0325 | IMAGE | RELATIVE 
+
+BI11-41-4k-2 | CCD1 |	1.051	| GMOS-S | S10892 | GMOS + Ham-2 | open | r_G0326 | IMAGE | RELATIVE 
+BI13-19-4k-3 | CCD2 |	1.0	    | GMOS-S | S10892 | GMOS + Ham-2 | open | r_G0326 | IMAGE | RELATIVE 
+BI12-34-4k-1 | CCD3 |	0.965	| GMOS-S | S10892 | GMOS + Ham-2 | open | r_G0326 | IMAGE | RELATIVE 
+
+BI11-41-4k-2 | CCD1 |	0.944	| GMOS-S | S10892 | GMOS + Ham-2 | open | i_G0327 | IMAGE | RELATIVE 
+BI13-19-4k-3 | CCD2 |	1.0	    | GMOS-S | S10892 | GMOS + Ham-2 | open | i_G0327 | IMAGE | RELATIVE 
+BI12-34-4k-1 | CCD3 |	0.966	| GMOS-S | S10892 | GMOS + Ham-2 | open | i_G0327 | IMAGE | RELATIVE 
+
+BI11-41-4k-2 | CCD1 |	0.885	| GMOS-S | S10892 | GMOS + Ham-2 | open | z_G0328 | IMAGE | RELATIVE 
+BI13-19-4k-3 | CCD2 |	1.0	    | GMOS-S | S10892 | GMOS + Ham-2 | open | z_G0328 | IMAGE | RELATIVE 
+BI12-34-4k-1 | CCD3 |	0.974	| GMOS-S | S10892 | GMOS + Ham-2 | open | z_G0328 | IMAGE | RELATIVE 
