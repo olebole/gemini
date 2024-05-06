@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure nstelluric (inimages, cal)
 
@@ -32,7 +32,7 @@ real    low_reject  {1.5, prompt = "Low rejection in sigma of fit (fit1d)"} # OL
 real    high_reject {3., prompt = "Low rejection in sigma of fit (fit1d)"}   # OLDP-3
 int     niterate    {2, prompt = "Number of rejection iterations (fit1d)"}  # OLDP-3
 real    grow        {1.0, prompt = "Rejection growing radius in pixels (fit1d)"}    # OLDP-3
-int     ifuextn     {12, prompt = "Extension version to use for IFU"}       # OLDP-3
+int     ifuextn     {12, prompt = "Extension version to use for IFU/MOS"}    # OLDP-3
 bool    fl_inter    {no, prompt = "Run task interactively?"}                # OLDP-4
 char    database    {"", prompt = "Directory for database files for nsextract"} # OLDP-4
 char    logfile     {"", prompt = "Logfile"}                                # OLDP-4
@@ -76,15 +76,17 @@ begin
     char    l_key_airmass = ""
     char    l_key_dispaxis = ""
     char    l_key_mode = ""
+    char    l_key_decker = ""
 
     char    imagesdel, filesdel, imgi, imgo, tmpimg0, caldel, imgin, phu
     int     ii, inputnum, outnum, junk, ref_dispaxis, zero
-    real    scaler, shiftr
+    real    scaler, shiftr, minval
     char    shifts, scales, badhdr, sci, sciapp, var, varapp, dq, dqapp
+    char    calsci, calvar
     bool    madenewoutput, debug, haveifu, ifuproc
     real    sciairmass, calairmass, scaleexp
     struct  sdate
-    int     nfiles, nbad, nversion, version, n, i
+    int     nfiles, nbad, nver_cal, nver_sci, version, n, i
     char    airmass, keyfound
     char    tmpsci1d
     char    tmpimout, tmpout, tmpscinorm, tmpcalnorm
@@ -136,6 +138,8 @@ begin
     if ("" == l_key_airmass) badhdr = badhdr + " key_airmass"
     junk = fscan (  nsheaders.key_mode, l_key_mode)
     if ("" == l_key_mode) badhdr = badhdr + " key_mode"
+    junk = fscan (  nsheaders.key_decker, l_key_decker)
+    if ("" == l_key_decker) badhdr = badhdr + " key_decker"
 
 
     status = 1
@@ -326,8 +330,8 @@ begin
         extname=l_sci_ext, extversion="1-", ikparams="", \
         omit="extension, kernel", replace="", outfile="dev$null", \
         logfile="", glogpars="", verbose=l_verbose)
-    nversion = gemextn.count
-    if (nversion == 0) {
+    nver_cal = gemextn.count
+    if (nver_cal == 0) {
         printlog ("ERROR - NSTELLURIC: Input calibration spectrum has \
             no science data.", l_logfile, verbose+)
         goto clean
@@ -361,15 +365,14 @@ begin
             extname=l_sci_ext, extversion="1-", ikparams="", \
             omit="", replace="", outfile="dev$null", \
             logfile="", glogpars="", verbose-)
-        if (no == (nversion == gemextn.count)) {
+        if (no == (nver_cal == gemextn.count)) {
             printlog ("ERROR - NSTELLURIC: Extracted spectrum has \
                 wrong number of science extensions.", l_logfile, verbose+)
             goto clean
         }
     }
 
-
-    for (version = 1; version <= nversion; version = version + 1) {
+    for (version = 1; version <= nver_cal; version = version + 1) {
 
         sci = "[" // l_sci_ext // "," // version // "]"
         sciapp = "[" // l_sci_ext // "," // version // ",append]"
@@ -402,6 +405,17 @@ begin
             cursor = "", graphics = "stdgraph")
         imexpr ("a/b", tmpcalnorm // sciapp, l_cal // sci, tmpcalfit, \
             outtype = "real", verbose-)
+
+	# CJS: Check here whether telluric will cause problems later
+	imstatistics (tmpcalnorm // sci, fields = "min", form-) | scan (minval)
+	if (minval <= 0 && l_threshold <= 0) {
+	   printlog ("ERROR - NSTELLURIC: normalized telluric spectrum \
+	       is negative or zero", l_logfile, verbose+)
+	   printlog ("                    and threshold is not positive.", \
+	       l_logfile, verbose+)
+	   goto clean
+	}
+
         imexpr ("a/(b*b)", tmpcalnorm // varapp, l_cal // var, \
             tmpcalfit, outtype = "real", verbose-)
 
@@ -424,6 +438,10 @@ begin
 
         keypar (imgin // "[0]", l_key_mode, silent+)
         haveifu = keypar.found && ("IFU" == strupr (keypar.value))
+	# CJS: Treat F2 MOS like IFU if ifuext>0
+        keypar (imgin // "[0]", l_key_decker, silent+)
+        haveifu = haveifu || keypar.found && ("MOS" == strupr (keypar.value)) \
+	    && l_ifuextn > 0
 
         # Copy the airmass header keyword to the [SCI] extension
 
@@ -432,7 +450,7 @@ begin
         gemhedit (imgin // "[" // l_sci_ext // "]", "AIRMASS", \
             real (keypar.value), "", delete-)
 
-        if (1 == nversion) {
+        if (1 == nver_cal) {
             sci = "[" // l_sci_ext // "]"
             sciapp = "[" // l_sci_ext // ",append]"
             var = "[" // l_var_ext // "]"
@@ -476,12 +494,12 @@ begin
                     background="average", fl_vardq+, fl_addvar-, \
                     fl_skylines-, fl_inter-, fl_apall+, fl_trace-, \
                     aptable="gnirs$data/apertures.fits", fl_usetabap-, \
-                    fl_flipped+, fl_project-, fl_findneg-, bgsample="*", \
-                    trace="", tr_nsum=10, tr_step=10, tr_nlost=3, \
-                    tr_function="legendre", tr_order=5, tr_sample="*", \
-                    tr_naver=1, tr_niter=0, tr_lowrej=3., tr_highrej=3., \
-                    tr_grow=0, weights="variance", logfile=l_logfile, \
-                    verbose=l_verbose)
+                    fl_flipped+, fl_project-, fl_findneg-, fl_corner+, \
+                    bgsample="*", trace="", tr_nsum=10, tr_step=10, \
+                    tr_nlost=3, tr_function="legendre", tr_order=5, \
+                    tr_sample="*", tr_naver=1, tr_niter=0, tr_lowrej=3., \
+                    tr_highrej=3., tr_grow=0, weights="variance", \
+                    logfile=l_logfile, verbose=l_verbose)
 
                 if (nsextract.status != 0) {
                     printlog ("ERROR - NSTELLURIC: Error in nsextract.", \
@@ -497,16 +515,21 @@ begin
 
 
         # Add an extra iteration for IFU to do single measurement
-
         if (haveifu) zero = 0
         else         zero = 1
 
-        for (i = zero; i <= nversion; i = i + 1) {
+        gemextn (imgi, check="", process="expand", index="", \
+            extname=l_sci_ext, extversion="1-", ikparams="", \
+            omit="extension, kernel", replace="", outfile="dev$null", \
+            logfile="", glogpars="", verbose=l_verbose)
+        nver_sci = gemextn.count
+
+        for (i = zero; i <= nver_sci; i = i + 1) {
 
             ifuproc = (haveifu && 0 == i)
             if (ifuproc) {
                 gemextn (imgi, check="exists", process="expand", \
-                    index="", extname=l_sci_ext, extversion=l_ifuext, \
+                    index="", extname=l_sci_ext, extversion=l_ifuextn, \
                     ikparams="", omit="", replace="", outfile="dev$null", \
                     logfile="", glogpars="", verbose-)
                 if (0 == gemextn.count) {
@@ -529,25 +552,9 @@ begin
                 version = i
             }
 
-            # tmp images used within this loop
-            if (ifuproc || no == haveifu) {
-                tmpimg0 = mktemp ("tmpimg0")
-                tmpimout = mktemp ("tmpimout")
-                tmpscinorm = mktemp ("tmpscinorm")
-                tmpcalshift = mktemp ("tmpcalshift")
-                tmpcalshiftvar = mktemp ("tmpcalshiftvar")
-                tmpcalshiftdq = mktemp ("tmpcalshiftdq")
-                tmpcalscale = mktemp ("tmpcalscale")
-                tmpcalscalevar = mktemp ("tmpcalscalevar")
-
-                imagesdel = tmpimg0 // "," // tmpimout // "," \
-                    // tmpcalshift // "," \
-                    // tmpscinorm // "," // tmpcalshift // "," \
-                    // tmpcalshiftvar // "," // tmpcalshiftdq // "," \
-                    // tmpcalscale // "," // tmpcalscalevar
-            }
-
-            if (1 == nversion) {
+            if (1 == nver_sci) {
+                calsci = "[" // l_sci_ext // "]"
+    		calvar = "[" // l_var_ext // "]"
                 sci = "[" // l_sci_ext // "]"
                 sciapp = "[" // l_sci_ext // ",append]"
                 var = "[" // l_var_ext // "]"
@@ -563,9 +570,32 @@ begin
                 varapp = "[" // l_var_ext // "," // version // ",append]"
                 dq = "[" // l_dq_ext // "," // version // "]"
                 dqapp = "[" // l_dq_ext // "," // version // ",append]"
+		# Might have one cal extension, or the same number as science
+		if (nver_cal == 1) {
+                    calsci = "[" // l_sci_ext // "]"
+		    calvar = "[" // l_var_ext // "]"
+                } else {
+                    calsci = "[" // l_sci_ext // "," // version // "]"
+		    calvar = "[" // l_var_ext // "," // version // "]"
+                }
             }
 
             if (ifuproc || no == haveifu) {
+                # tmp images used within this loop
+                tmpimg0 = mktemp ("tmpimg0")
+                tmpimout = mktemp ("tmpimout")
+                tmpscinorm = mktemp ("tmpscinorm")
+                tmpcalshift = mktemp ("tmpcalshift")
+                tmpcalshiftvar = mktemp ("tmpcalshiftvar")
+                tmpcalshiftdq = mktemp ("tmpcalshiftdq")
+                tmpcalscale = mktemp ("tmpcalscale")
+                tmpcalscalevar = mktemp ("tmpcalscalevar")
+
+                imagesdel = tmpimg0 // "," // tmpimout // "," \
+                    // tmpcalshift // "," \
+                    // tmpscinorm // "," // tmpcalshift // "," \
+                    // tmpcalshiftvar // "," // tmpcalshiftdq // "," \
+                    // tmpcalscale // "," // tmpcalscalevar
 
                 if (no == imaccess (imgi // sci)) {
                     printlog ("WARNING - NSTELLURIC: No data for " \
@@ -600,7 +630,7 @@ begin
                 if (fl_inter)
                     printlog ("NSTELLURIC: Calling telluric.", \
                         l_logfile, l_verbose)
-                telluric (tmpscinorm, tmpimout, tmpcalnorm // sci, \
+                telluric (tmpscinorm, tmpimout, tmpcalnorm // calsci, \
                     ignorea = yes, xcorr = l_fl_xcorr, \
                     tweakrm = l_fl_tweakrms, \
                     interac = l_fl_inter, sample = l_sample, \
@@ -616,7 +646,6 @@ begin
                 delete (tmpout, verify-)
                 shiftr = real (shifts)
                 scaler = real (scales)
-
                 scaleexp = (sciairmass/calairmass) * scaler
 
                 printlog ("Calibration spectrum shifted by " // shiftr \
@@ -640,8 +669,8 @@ begin
                     imdelete (tmptwodvar, verify-, >& "dev$null")
                     tmptwodsci = mktemp ("tmptwodsci")
                     tmptwodvar = mktemp ("tmptwodvar")
-                    imstack (tmpcalnorm // sci, tmptwodsci)
-                    imstack (tmpcalnorm // var, tmptwodvar)
+                    imstack (tmpcalnorm // calsci, tmptwodsci)
+                    imstack (tmpcalnorm // calvar, tmptwodvar)
                     hselect (imgin // sci, "i_naxis"//(3-l_dispaxis), yes) \
                         | scan (n)
                     blkrep (tmptwodsci, tmptwodsci, 1, n)
@@ -653,8 +682,8 @@ begin
                     basissci = tmptwodsci
                     basisvar = tmptwodvar
                 } else {
-                    basissci = tmpcalnorm // sci
-                    basisvar = tmpcalnorm // var
+                    basissci = tmpcalnorm // calsci
+                    basisvar = tmpcalnorm // calvar
                 }
 
                 # Shift and scale the cal spectrum as determined
@@ -681,7 +710,7 @@ begin
                 imexpr("a>0 ? max(a,0.00001)**b : 1.0", \
                     tmpcalscale, tmpcalshift, \
                     scaleexp, outtype="real",verbose-)
-                    imexpr("a>0 ? (max(a,0.00001)**(2*(b-1)))*b*c : 1.0", \
+                imexpr("a>0 ? (max(a,0.00001)**(2*(b-1)))*b*c : 1.0", \
                     tmpcalscalevar, tmpcalshift, scaleexp, \
                     tmpcalshiftvar, outtype="real", verbose-)
             }
@@ -705,7 +734,7 @@ begin
             }
 
             # delete temp files
-            if (no == haveifu || i == nversion)
+            if (no == haveifu || i == nver_sci)
                 imdelete (imagesdel, verify-, >& "dev$null")
                 
         } # end for-loop

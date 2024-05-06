@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsflat (lampson) 
 
@@ -154,7 +154,7 @@ begin
     real    norm, stddev, temp, mean
     int     i, nbad, len, dum, xsize, ysize, junk, maxin, dash
     int     korder, allotherorder, nver, version, dispaxis
-    int     nx, ny, x1, x2, y1, y2, imdf, wx, wy, width, xover, corner
+    int     nx, ny, x1, x2, y1, y2, imdf, wx, wy, width, xover, corner, istart
     int     slitwidth
     char    maskexpr
     real    slitsize_mx, slitsize_my, x_ccd, y_ccd, pixscale, s2n
@@ -1510,7 +1510,6 @@ begin
         } else {
 
             # No darks to subtract
-            
             imcopy (imgsci, dsub, verbose-) 
             if (l_fl_vardq) {
                 imexpr ("(a>" // satsci // ") ? 4 : ((a>" // nonlsci // \
@@ -1606,11 +1605,12 @@ begin
                     ny = int (keypar.value)
                 }
 
-                if (l_fl_corner && 0 != corner && (nx + xover - corner) > 0) {
+                if (l_fl_corner && 0 != corner && (nx+xover-abs(corner)) > 0) {
                     xsub = mktemp("tmpxsub")
-                    maskexpr = "(I < " // corner // "*J/" // ny // " || " // \
-                       "I - " // xover // " > " // slitwidth // "+" // \
-                       corner // "*J/" // ny // ")"
+                    istart = 1 + max(0, -corner)
+                    maskexpr = "(I < "// istart //"+"// corner // "*J/" // ny \
+                        // " || " // "I - " // xover // " > " // slitwidth \
+                        //"+"// istart //"+"// corner // "*J/" // ny // ")"
                     if (debug) print (maskexpr)
                     imexpr (maskexpr // "? 0 : a", xsub, dsub, verbose=debug)
                     imdelete (dsub, verify-, >& "dev$null")
@@ -1622,6 +1622,25 @@ begin
             }
             imdelete (dqsum // ".pl", verify-, >& "dev$null")
         }
+
+	# F2 MOS data needs to do the same thing, but the MDF doesn't
+	# describe the curvature. That's why the DQ=32 bit is set in the data
+	# but gemcombine throws away the bitwise information. Sad! So we need
+	# to go back to the first image (all images must have been cut with
+	# the same reference image) and use its DQ to reset pixels to zero
+	# -CJS
+	
+	if (instrument == "F2") {
+            keypar (phu, l_key_decker, silent+)
+            if (keypar.found && keypar.value == "MOS") {
+                xsub = mktemp("tmpxsub")
+                imexpr ("(b & 32) ? 0 : a", xsub, dsub, \
+                        firstimg//".fits["//l_dq_ext // appver //"]", verbose-)
+                imdelete (dsub, verify-, >& "dev$null")
+                dsub = xsub
+  	    }
+            imdelete (dqsum // ".pl", verify-, >& "dev$null")
+	}
 
         # Print statistics on combined data
         for (i = 1; i <= maxin; i += 1) {
@@ -1680,7 +1699,11 @@ begin
             # Project across dispersion direction
             if (debug) print ("project")
             improject (tmpsubsec, project, 3-dispaxis, average+, \
-                highcut = satsci, lowcut = 0, verbose-)
+                highcut = satsci, lowcut = 0., verbose-)
+
+            # Improj can produce INDEF pixel(s) under some circumstances,
+            # causing fit1d to fail below, so replace any such values here:
+            imreplace (project, 0., lower=1.e37, upper=INDEF, radius=0.)
 
             # Fit a curve
             if (debug) print ("fit")
@@ -2109,13 +2132,27 @@ begin
             if (debug) print ("mask stats")
             if (debug) imstat (mask[1])
 
+            xsub = mktemp("tmpxsub")
             if (fl_dark) {
                 if (debug) imstat (mask[2])
-                addmasks (mask[1] // "," // mask[2], tmpbpmfile // ".pl", 
+                addmasks (mask[1] // "," // mask[2], xsub//".pl",
                     "im1 || im2", flags = " ") 
             } else {
-                imcopy (mask[1], tmpbpmfile // ".pl", verbose-) 
+                imcopy (mask[1], xsub//".pl", verbose-)
             }
+            # Some data (GNIRS XD, IFU) require cutting out oversized regions
+            # to accommodate tilt. Restore DQ=8 in the blanked-out "corner"
+            # pixels of these regions, which gets munged into DQ=1 by
+            # gemcombine and subsequent processing above, because we need to be
+            # able to omit the corner DQ from the full BPM and ignore corner
+            # regions in subsequent tasks (nsslitfunction).
+            if (instrument == "GNIRS")
+                maskexpr = "(b & 8) ? (a & 65534) | (b & 9) : a"
+            else
+                maskexpr = "a"
+            imexpr (maskexpr, tmpbpmfile // ".pl", xsub//".pl", \
+                    firstimg//".fits["//l_dq_ext // appver //"]", verbose-)
+            imdelete (xsub//".pl", verify-, >& "dev$null")
             if (debug) print ("final dq stats")
             if (debug) imstat (tmpbpmfile // ".pl")
             dqmask = tmpbpmfile // ".pl"
@@ -2143,7 +2180,9 @@ begin
             imcopy (dsub, tmpsci, verbose-) 
             imdelete (dsub, verify-, >& "dev$null") 
             dsub = mktemp ("tmpdsub")
-            imexpr ("(a==1) ? " // l_fixvalue // " : b", dsub, \
+            if (instrument == "GNIRS") maskexpr = "a & 9"
+            else maskexpr = "(a==1)"  # keep previous behaviour for other modes
+            imexpr (maskexpr//" ? " // l_fixvalue // " : b", dsub, \
                 tmpbpmfile, tmpsci, outtype = "real", refim="b", verbose-) 
         }
 
@@ -2512,6 +2551,18 @@ begin
                     print ("section: " // section // " " // keypar.found)
             }
 
+            # Some data (GNIRS XD, IFU) require cutting out oversized regions
+            # to accommodate tilt. Remove DQ flags from the blanked-out
+            # "corner" pixels of these regions, because neighbouring regions
+            # can overlap, causing signal from one spectrum to get masked by
+            # the bounding box of its neighbour when both are written back to
+            # the full BPM without doing this.
+            if (instrument == "GNIRS") {
+                xsub = mktemp("tmpxsub")
+                imexpr ("a & 8 ? 0 : a", xsub, imgdq, verbose-)
+                imgdq = xsub
+            }
+
             if (debug) {
                 print ("copying " // section // " to file of \
                     size " // xsize // "x" // ysize)
@@ -2542,8 +2593,9 @@ begin
                 imrename (l_bpmfile, tmpbpm)
                 imexpr ("a | b", l_bpmfile, tmpbpm, tmpdq, verbose-)
             }
+            if (instrument == "GNIRS") imdelete (xsub, verify-, >& "dev$null")
         }
-        imdelete (tmpfullnorm, verify-, >& "dev$null") 
+        imdelete (tmpfullnorm, verify-, >& "dev$null")
     } # next version!
 
 

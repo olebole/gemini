@@ -1,4 +1,4 @@
-# Copyright(c) 2000-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2000-2022 Association of Universities for Research in Astronomy, Inc.
 
 procedure nssdist (inimages) 
 
@@ -634,21 +634,25 @@ begin
 
         # Update coordlist to include shift for this particular version
         aprow = mktemp ("aprow")//".fits"
-        search = "prism == '" // prism // "' && " \
-            // "slit == '" // fpmask // "' && " \
-            // "decker == '" // decker // "' && " \
-            // "arrayid == '" // arrayid // "' && " \
-            // "order == " // version
-        if (intdbg) print (search)
-        tselect (l_aptable, aprow, search)
+	if (l_aptable != "") {
+            search = "prism == '" // prism // "' && " \
+                 // "slit == '" // fpmask // "' && " \
+                 // "decker == '" // decker // "' && " \
+                 // "arrayid == '" // arrayid // "' && " \
+                 // "order == " // version
+            if (intdbg) print (search)
+            tselect (l_aptable, aprow, search)
 
-        if (intdbg) tprint (aprow)
-        tinfo (table = aprow, >>& "dev$null")
-        usetable = (1 == tinfo.nrows)
-        if (intdbg) print (tinfo.nrows // ", " // usetable)
+            if (intdbg) tprint (aprow)
+            tinfo (table = aprow, >>& "dev$null")
+            usetable = (1 == tinfo.nrows)
+            if (intdbg) print (tinfo.nrows // ", " // usetable)
+        } else {
+            usetable = no
+        }
 
         if (no == usetable) {
-            if (1 < nver) {
+            if (1 < nver && l_aptable != "") {
                 printlog ("WARNING - NSSDIST: No aperture parameters \
                     in " // l_aptable, l_logfile, verbose+)
                 printlog ("                   for " // search, \
@@ -751,6 +755,7 @@ begin
             specred.logfile = l_logfile
             tmpfakedin = mktemp ("tmpfakedin")
             print ("e\nq\n", > tmpfakedin)
+	    print (sec // " " // secn)
             identify (imgout // sec, l_crval, l_cdelt, \
                 section = secn, database = l_database, \
                 coordlist = tmpshiftcoord, units = "", nsum = l_nsum, \

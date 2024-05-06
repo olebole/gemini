@@ -16,6 +16,8 @@
 #          Jan  30, 2015 KL     Release v1.13
 #	   Dec   7, 2015 KL	Release v1.13.1
 #          Jul  20, 2017 KL     Release v1.14
+#          Jun   8, 2022 KL     Release v1.15
+#          Apr  22, 2024 KL     Release v1.16
 #
 # load necessary packages - if anything else than loaded
 # by gemini should be necessary
@@ -25,7 +27,7 @@ longslit
 imred # needed for irred
 crutil # needed for nsedge
 irred # needed for irlincor in nsreduce
-st4gem.analysis.fourier # needed for nsoffset
+stsdas.analysis.fourier # needed for nsoffset
 
 package gnirs
 

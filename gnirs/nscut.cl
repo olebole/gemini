@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure nscut(inimages)
 
@@ -56,7 +56,7 @@ begin
     char    phu, badhdr, line, keyfound, maskexpr, unused
     char    instrument, valdark
     int     nx, ny, sx, sy, nsecns, isecn, junk, x1, x2, y1, y2, specorder
-    int     nfiles, corner, nbad, dx, xover
+    int     nfiles, corner, nbad, dx, xover, istart
     bool    intdbg, loopkeyw, first, notfirst
     struct  sdate, sline
 
@@ -561,10 +561,11 @@ begin
                 // "[" // l_sci_ext // outver // "]", l_logfile, l_verbose)
         }
 
-        if (l_fl_corner && 0 != corner && (nx + xover - corner) > 0) {
-            maskexpr = "(I < " // corner // "*J/" // ny // " || " \
-                // "I - " // xover // " > " // slitwidth // "+" // corner // \
-                "*J/" // ny // ")"
+        if (l_fl_corner && 0 != corner && (nx + xover - abs(corner)) > 0) {
+            istart = 1 + max(0, -corner)
+            maskexpr = "(I < "//istart//"+" // corner // "*J/" // ny // " || " \
+                // "I - " // xover // " > " // slitwidth // "+"//istart//"+" \
+                // corner // "*J/" // ny // ")"
             if (intdbg) print (maskexpr)
             imexpr (maskexpr // "? 0 : a", tmpsci, imsrc, verbose=intdbg)
         } else {

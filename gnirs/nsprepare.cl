@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2016 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsprepare (inimages) 
 
@@ -50,6 +50,7 @@ int     status      {0, prompt = "Exit status (0=good)"}                # OLDP-4
 
 struct  *scanin1    {"", prompt = "Internal use only"}                  # OLDP-4
 struct  *scanin2    {"", prompt = "Internal use only"}                  # OLDP-4
+char   sversion     {"2017-Mar-08", prompt="Software version"}
 
 begin
     char    l_inimages = ""
@@ -128,9 +129,9 @@ begin
     char    prismsearch
     char    date, keyfound, procmode, NONE
     int     count, year, day, month
-    bool    fixshift, fixwcs, wcsok, defshift, found, others
+    bool    fixshift, fixwcs, wcsok, defshift, found, others, QH
     real    dec, ra, decoff, raoff, pix, pa, cd11, cd12, cd21, cd22
-    real    ranod, decnod, xobj, yobj, xpix, ypix, rmax
+    real    ranod, decnod, xobj, yobj, xpix, ypix, rmax, refshiftx, refshifty
     real    cd11obs, cd12obs, cd21obs, cd22obs, jacob
     real    pi, cospa, sinpa, cosdec, torad, abserr, tiny, errlim
     real    offset, stddev, midpt
@@ -155,6 +156,8 @@ begin
     xobj = INDEF
     yobj = INDEF
     rmax = 2.0 ** 2
+    refshiftx = INDEF
+    refshifty = INDEF
 
     cache ("gemextn", "keypar", "tinfo", "tabpar", "nsoffset", "gemdate")
 
@@ -306,8 +309,10 @@ begin
     if ("" != shiftfile) {
         printlog ("NSPREPARE: Shift from " // shiftfile, \
             l_logfile, l_verbose)
-        hselect (shiftfile, "MDF_XSHF", yes) | scan (l_shiftx)
-        hselect (shiftfile, "MDF_YSHF", yes) | scan (l_shifty)
+        hselect (shiftfile, "MDF_XSHF", yes) | scan (refshiftx)
+        hselect (shiftfile, "MDF_YSHF", yes) | scan (refshifty)
+        if (!isindef(refshiftx)) l_shiftx = refshiftx
+        if (!isindef(refshifty)) l_shifty = refshifty
     } else if (no == ("" == l_shiftimage)) {
         printlog ("NSPREPARE: ERROR - Cannot open shiftimage " \
             // l_shiftimage, l_logfile, verbose+)
@@ -315,9 +320,12 @@ begin
     }
 
     correlate = isindef (l_shiftx) && isindef (l_shifty)
+    if (debug) print ("correlate = ", correlate)
     defshift = ! isindef (l_shiftx) && ! isindef (l_shifty)
     if (defshift)
-        defshift = l_shiftx == 0 && l_shifty == 0
+        defshift = (l_shiftx == 0 && l_shifty == 0 && \
+                    isindef(refshiftx) && isindef(refshifty))
+    if (debug) print ("defshift = ", defshift)
 
     if (debug) print ("check configtable")
 
@@ -522,6 +530,7 @@ begin
             l_logfile, verbose+) 
         goto clean
     }
+    if (debug) { print ("tmpsummary:") ; type (tmpsummary) }
 
     printlog ("Processing " // nimages // " files", l_logfile, l_verbose) 
 
@@ -598,12 +607,28 @@ begin
         }
     }
 
+    #-------------------------------------------------------------------
     # If we're shifting, we want the first item in the input list to
     # have an obstype that matches that given (to avoid asymmetric
     # data).
 
     if (correlate && no == ("" == l_obstype) && \
         no == ("(unused)" == l_key_obstype)) {
+
+        # QH flats are more uniformly illuminated and therefore preferred:
+        QH = no
+        if (l_obstype == "FLAT") {
+            if (debug) print ("Checking for a QH flat...")
+            scanin1 = tmpsummary
+            while (fscan (scanin1, inimg, outimg, already) != EOF) {
+                keypar(inimg//"[0]", 'GCALLAMP', silent=!debug)
+                if (keypar.value == "QH") {
+                    QH = yes
+                    break
+                }
+            }
+        }
+        if (debug) print ("QH = ", QH)
 
         tmpoffset = mktemp ("tmpsummary")
         scanin1 = tmpsummary
@@ -613,7 +638,8 @@ begin
             if (no == found && no == already) {
                 phu = inimg // "[0]"
                 hselect (phu, l_key_obstype, yes) | scan (l_struct)
-                if (l_struct == l_obstype) {
+                keypar(phu, 'GCALLAMP', silent=!debug)
+                if (l_struct == l_obstype && ( (QH && keypar.value == "QH") || !QH )){
                     print (inimg // " " // outimg // " " // already, \
                         > tmpoffset)
                     found = yes
@@ -1310,7 +1336,7 @@ begin
                         nsoffset (outimg, sections, outimages=tmpsections, \
                             outprefix="", axis=3-dispaxis, pixscale=pixscl,
                             fl_apply+, fl_all-, 
-                            fl_project=(no==("XD"==procmode)), \
+                            fl_project=(no==("XD"==procmode||"IFU"==procmode)),\
                             fl_inter=l_fl_inter, logfile=l_logfile, \
                             verbose=l_verbose)
                         sections = tmpsections
@@ -1358,29 +1384,31 @@ begin
                     thedit (outimg // ".fits[1]", "EXTNAME", "MDF", \
                         delete-, show+, >& "dev$null")
 
-                    if (no == correlate && no == isindef (l_shiftx) && \
-                        0.0 != l_shiftx) {
-
-                        tcalc (outimg // ".fits[MDF]", outcol="x_ccd", \
-                            equals="x_ccd-" // l_shiftx, datatype="real")
-                        printlog ("NSPREPARE: Shifting MDF in X by " \
-                            // l_shiftx // " pixels (subtracted from \
-                            x_ccd)", l_logfile, l_verbose) 
-                        gemhedit (phu, "MDF_XSHF", l_shiftx, \
-                            "MDF X shift (subtracted from x_ccd)", \
-                            delete-)
+                    if (no == correlate && no == isindef (l_shiftx)) {
+                        if (0.0 != l_shiftx) {
+                            tcalc (outimg // ".fits[MDF]", outcol="x_ccd", \
+                                equals="x_ccd-" // l_shiftx, datatype="real")
+                            printlog ("NSPREPARE: Shifting MDF in X by " \
+                                // l_shiftx // " pixels (subtracted from \
+                                x_ccd)", l_logfile, l_verbose)
+                        }
+                        if (!isindef(refshiftx) || l_shiftx != 0.)
+                            gemhedit (phu, "MDF_XSHF", l_shiftx, \
+                                "MDF X shift (subtracted from x_ccd)", \
+                                delete-)
                     }
-                    if (no == correlate && no == isindef (l_shifty) && \
-                        0.0 != l_shifty) {
-
-                        tcalc (outimg // ".fits[MDF]", outcol="y_ccd", \
-                            equals="y_ccd-" // l_shifty, datatype="real")
-                        printlog ("NSPREPARE: Shifting MDF in Y by " \
-                            // l_shifty // " pixels (subtracted from \
-                            y_ccd)", l_logfile, l_verbose) 
-                        gemhedit (phu, "MDF_YSHF", l_shifty, \
-                            "MDF Y shift (subtracted from y_ccd)", \
-                            delete-)
+                    if (no == correlate && no == isindef (l_shifty)) {
+                        if (0.0 != l_shifty) {
+                            tcalc (outimg // ".fits[MDF]", outcol="y_ccd", \
+                                equals="y_ccd-" // l_shifty, datatype="real")
+                            printlog ("NSPREPARE: Shifting MDF in Y by " \
+                                // l_shifty // " pixels (subtracted from \
+                                y_ccd)", l_logfile, l_verbose)
+                        }
+                        if (!isindef(refshifty) || l_shifty != 0.)
+                            gemhedit (phu, "MDF_YSHF", l_shifty, \
+                                "MDF Y shift (subtracted from y_ccd)", \
+                                delete-)
                     }
 
                     gemhedit (phu, "MDF_FILE", oldmdf, "MDF source", delete-)

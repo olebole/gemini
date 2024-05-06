@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2013 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure nstransform (inimages) 
 
@@ -14,16 +14,18 @@ procedure nstransform (inimages)
 #          Jan 30, 2007  NZ  Incorporate ckinput (former nfcheck) to replace
 #                            gemextn calls.
 
-char    inimages    {prompt = "Input GNIRS/NIRI spectra"}               # OLDP-1-primary-single-prefix=t
+char    inimages    {prompt = "Input GNIRS/NIRI/F2 spectra"}               # OLDP-1-primary-single-prefix=t
 char    outspectra  {"", prompt = "Output spectra"}                     # OLDP-1-output
 char    outprefix   {"t", prompt = "Prefix for output spectra"}         # OLDP-4
 int     dispaxis    {1, min = 1, max = 2, prompt = "Dispersion axis if not defined in the header"}  # OLDP-3
 char    database    {"", prompt = "Directory for calibration files"}    # OLDP-3
+char	reference   {"", prompt = "Reference 1D spectrum for output wavelength solution"}
 bool    fl_stripe   {no, prompt = "Stripe in spatial direction (for XD wavelength reference)?"}     # OLDP-3
 char    interptype  {"poly3", enum = "nearest|linear|poly3|poly5|spline3", prompt = "Interpolation type for transform"} # OLDP-2
 bool    xlog        {no, prompt = "Logarithmic x coordinate for transform"}                         # OLDP-2
 bool    ylog        {no, prompt = "Logarithmic y coordinate for transform"}                         # OLDP-2
 real    pixscale    {1., prompt = "Pixel scale in arcsec/pixel if not defined in the header"}       # OLDP-3
+real   dqthresh     {0.1, min=0., max=1., prompt="Min. fractional contribution for DQ growth"}
 char    logfile     {"", prompt = "Logfile"}                            # OLDP-1
 bool    verbose     {yes, prompt = "Verbose"}                           # OLDP-2
 bool    debug       {no, prompt = "Very verbose"}                       # OLDP-2
@@ -38,11 +40,13 @@ begin
     char    l_outprefix = ""
     int     l_dispaxis
     char    l_database = ""
+    char    l_reference = ""
     bool    l_fl_stripe
     char    l_interptype = ""
     bool    l_xlog
     bool    l_ylog
     real    l_pixscale
+    real    l_dqthresh
     char    l_logfile = ""
     bool    l_verbose
     bool    l_debug
@@ -54,14 +58,16 @@ begin
     char    l_key_pixscale = ""
     char    l_key_mode = ""
 
-    char    badhdr, modetxt, tmpoutlist, tmpcoords, tmpdqint, tmpwave
+    char    badhdr, modetxt, tmpoutlist, tmpcoords, tmpdq, tmpwave
     char    l_fitname, l_fitname_lamp, l_fitname_sdist, line, img, imgin
     char    imgout, sec, phu, key, mdf, extn[3], tmpmedian, outimg, instrume
+    char    dqplane1, dqplane2, dqaccum, dqtype
     int     nver, version, lcount, junk, iextn, nx, ny, nxx, nyy, nspatial
-    int     ndisp, ifupass, dqscale
+    int     ndisp, ifupass, nw, dqmin, dqmax, dqbit, ndq, corners, blank
     real    dx, dy, x1, x2, y1, y2, pixsc, wcsxlo, wcsylo, wcsxhi, wcsyhi
+    real    dw, w1, w2, crpix
     real    margin, width, correcn
-    bool    intdbg, first, ifuproc, prevproc, nifs
+    bool    intdbg, first, ifuproc, prevproc, nifs, f2mos
     struct  l_date, sline
 
     # Define temporary files
@@ -74,8 +80,6 @@ begin
     intdbg = no
     ifuproc = no
 
-    dqscale = 1000
-
     # margin is used in the IFU calculations below.
     # if a value of 0 is used then the code will generate a cube that
     # contains the exact aperture (plus padding to get an integer
@@ -85,6 +89,9 @@ begin
     # *exactly* with the detector. having a margin of -0.9 discards
     # those "guaranteed empty" pixels.
     margin = -0.9
+
+    # Unilluminated/no-data corner DQ (differs from usual gem convention):
+    corners = 8
 
     # cache parameter files
     cache ("niri", "gemhedit", "gemextn", "nsmdfhelper", "gemdate") 
@@ -96,11 +103,13 @@ begin
     junk = fscan (outprefix, l_outprefix)
     l_dispaxis = dispaxis
     junk = fscan (database, l_database)
+    junk = fscan (reference, l_reference)
     l_fl_stripe = fl_stripe
     junk = fscan (interptype, l_interptype)
     l_xlog = xlog
     l_ylog = ylog
     l_pixscale = pixscale
+    l_dqthresh = dqthresh
     junk = fscan (logfile, l_logfile)
     l_verbose = verbose
     l_debug = debug
@@ -180,6 +189,46 @@ begin
 
     nver = ckinput.nver
 
+    # CJS: If a reference image is specified, get the necessary info
+    if (l_reference != "") {
+        gemextn (l_reference, check="exists,mef", process="none", index="", \
+            extname="", extversion="", ikparams="", omit="", replace="", \
+            outfile="dev$null", logfile="", glogpars="", verbose=l_verbose)
+        if (gemextn.fail_count > 0) {
+            printlog ("ERROR - NSTRANSFORM: Bad or missing reference file.", \
+               l_logfile, verbose+)
+            goto clean
+        }
+        gemextn (l_reference, check="exists,mef", process="expand", index="", \
+            extname="", extversion="", ikparams="", omit="", replace="", \
+            outfile="dev$null", logfile="", glogpars="", verbose=l_verbose)
+        if (gemextn.count > 0) {
+            l_reference = l_reference // "[" // l_sci_ext // ",1]"
+        }
+	nw = INDEF
+	hselect (l_reference, "i_naxis2", yes) | scan (nw)
+        if (!isindef(nw)) {
+            printlog ("ERROR - NSTRANSFORM: Reference file extension not 1D.", \
+               l_logfile, verbose+)
+            goto clean
+        }
+	hselect (l_reference, "i_naxis1", yes) | scan (nw)
+	hselect (l_reference, "CD1_1", yes) | scan (dw)
+	hselect (l_reference, "CRVAL1", yes) | scan (w1)
+	hselect (l_reference, "CRPIX1", yes) | scan (crpix)
+	if (isindef(dw) || isindef(w1) || isindef(crpix)) {
+            printlog ("ERROR - NSTRANSFORM: Failed to obtain wavelength \
+                solution from reference image.", l_logfile, verbose+)
+            goto clean
+        }
+	w1 -= dw * (crpix - 1)
+        w2 = w1 + dw * (nw - 1)
+	printlog ("Obtained wavelength solution from " // l_reference, \
+           l_logfile, verbose+)
+        printlog ("  w1 = " // w1 // ", w2 = " // w2 // ", dw = " // dw,
+           l_logfile, verbose+)
+    }
+
     # Main loop for transformation
 
     lcount = 0
@@ -201,15 +250,19 @@ begin
         pixsc = l_pixscale
         hselect (phu, l_key_pixscale, yes) | scan (pixsc)
 
+        hselect (phu, "INSTRUME", yes) | scan (instrume)
+        nifs = (instrume == "NIFS")
+        f2mos = (instrume == "F2" && nver > 1)
+
         modetxt = "LS"
         prevproc = ifuproc
         hselect (phu, l_key_mode, yes) | scan (modetxt)
-        ifuproc = ("IFU" == strupr (modetxt)) && no
+        ifuproc = ("IFU" == strupr (modetxt) && !nifs)
 
-        if (no == (ifuproc == prevproc) && ifuproc) {
-            printlog ("NSTRANSFORM: No trace, so doing sub-pixel \
-                alignment for IFU.", l_logfile, verbose+) 
-        }
+        # Arguably some of the IFU calculations below should be run for NIFS
+        # as well as GNIRS, instead of getting the information from nsfitcoords
+        # via the headers, but there is no effort to refactor code that is
+        # already working adequately as part of the GNIRS-N IFU fixes.
 
         x1 = INDEF
         hselect (phu, "FCX1", yes) | scan (x1)
@@ -227,9 +280,6 @@ begin
         hselect (phu, "FCDY", yes) | scan (dy)
         ny = INDEF
         hselect (phu, "FCNY", yes) | scan (ny)
-
-        hselect (phu, "INSTRUME", yes) | scan (instrume)
-        nifs = (instrume == "NIFS")
 
         for (version = 1; version <= nver; version = version + 1) {
 
@@ -303,7 +353,8 @@ begin
 
             longslit.dispaxis = l_dispaxis
             dx = INDEF
-            dy = INDEF
+	    if (!f2mos)
+                dy = INDEF
 
             if (l_fitname_lamp != "" &&
                 access (l_database// "/fc" //l_fitname_lamp) == no) {
@@ -337,6 +388,11 @@ begin
                         x2 = INDEF
                         y1 = 1
                         y2 = ny
+                        if (l_reference != "") {
+                            nx = nw
+                            x1 = w1
+                            x2 = w2
+                        }
                     } else {
                         nx = nspatial
                         nxx = nx
@@ -344,14 +400,24 @@ begin
                         nyy = 1
                         x1 = 1
                         x2 = nx
-                        y1 = INDEF
+			y1 = INDEF
                         y2 = INDEF
+                        if (l_reference != "") {
+                            ny = nw
+                            y1 = w1
+                            y2 = w2
+                        }
                     }
                 }
             } 
-            if (ifuproc) {
+            if (ifuproc && l_fitname_sdist == "") {
 
                 # Spatial direction
+
+                if (first && no == (ifuproc == prevproc)) {
+                    printlog ("NSTRANSFORM: No trace, so doing sub-pixel \
+                        alignment for IFU.", l_logfile, verbose+) 
+                }
 
                 gemextn (imgin, check="exists,table", \
                     process="expand", \
@@ -422,7 +488,7 @@ begin
             }
             # Loop to here for IFU second pass
             ifupass = 1
-            while (ifupass <= 2 || (first && ifuproc)) {
+            while (ifupass <= 2) {
                 # Transform the data using the fit information
 
                 # Copy to local header - don't want to use "inherit"
@@ -510,14 +576,14 @@ begin
                     junk = fscan (scanfile2, wcsxlo, wcsylo)
                     junk = fscan (scanfile2, wcsxhi, wcsyhi)
                     if (1 == l_dispaxis) {
-                        x1 = wcsxlo - 0.1 * (wcsxhi - wcsxlo)
-                        x2 = wcsxhi + 0.1 * (wcsxhi - wcsxlo)
-                        nx = int (1.2 * real (ndisp))
+                        x1 = wcsxlo - 0.01 * (wcsxhi - wcsxlo)
+                        x2 = wcsxhi + 0.01 * (wcsxhi - wcsxlo)
+                        nx = int (1.02 * real (ndisp))
                         nxx = 1
                     } else {
-                        y1 = wcsylo - 0.1 * (wcsyhi - wcsylo)
-                        y2 = wcsyhi + 0.1 * (wcsyhi - wcsylo)
-                        ny = int (1.2 * real (ndisp))
+                        y1 = wcsylo - 0.01 * (wcsyhi - wcsylo)
+                        y2 = wcsyhi + 0.01 * (wcsyhi - wcsylo)
+                        ny = int (1.02 * real (ndisp))
                         nyy = 1
                     }
 
@@ -528,7 +594,7 @@ begin
                 ifupass = ifupass + 1
             }
 
-            if (ifuproc) {
+            if (ifuproc || nifs) {
                 printlog ("NSTRANSFORM: IFU resampled to [" // x1 \
                     // "," // y1 // ":" // x2 // "," // y2 // "]", \
                     l_logfile, l_verbose)
@@ -566,37 +632,84 @@ begin
             img = imgin // "[" // l_dq_ext // "," // version // "]"
             if (imaccess (img)) {
                 if (intdbg) print ("transform dq") 
-                tmpdqint = mktemp ("tmpdqintimg") 
+                tmpdq = mktemp ("tmpdqimg")
+                dqplane1 = mktemp ("tmpdqplane1")
+                dqplane2 = mktemp ("tmpdqplane2")
+                dqaccum = mktemp ("tmpdqaccum")
 
-                # need to scale dq because otherwise interpolation
-                # is in integers (or convert to real)
-                # and back again!
-                imarith (img, "*", dqscale, tmpdqint, title="", \
-                    divzero=0, hparams="", pixtype="", \
-                    calctype="", verbose-, noact-)
-
-                # transform (must be linear to avoid bleeding)
-                gemhedit (tmpdqint, l_key_dispaxis, l_dispaxis, \
+                # The previous code implied that this is necessary before
+                # running transform:
+                imcopy (img, tmpdq, verbose-)
+                gemhedit (tmpdq, l_key_dispaxis, l_dispaxis, \
                     "Dispersion axis", delete-)
-                gemhedit (tmpdqint, "WCSDIM", 2, "", delete+)
-                transform (tmpdqint, tmpdqint, fitnames = l_fitname, \
-                    database = l_database, interptype = "linear", \
-                    xlog = l_xlog, ylog = l_ylog, flux = yes, \
-                    logfiles = l_logfile, dx=dx, dy=dy, \
-                    x1=x1, x2=x2, y1=y1, y2=y2, nx=nx, ny=ny,
-                    blank=1) 
+                gemhedit (tmpdq, "WCSDIM", 2, "", delete+)
 
-                # anything non-zero has been contaminated
-                # so set to 1 (all we can do, really)
-                imexpr ("a > 0 ? 1 : 0", \
-                    imgout // "[" // l_dq_ext // "," \
-                    // version // ",append]", tmpdqint, \
-                    dims = "auto", intype = "auto", outtype = "ushort", \
-                    refim = "auto", bwidth = 0, btype = "nearest", \
-                    bpixval = 0, rangecheck+, verbose-, \
-                    exprdb = "none")
+                # Iterate over the range of bits actually used (including DQ=8,
+                # which is where any edges outwith the input data get recorded):
+                imstat(tmpdq, fields="max", format=no) | scan (dqmax)
+                dqmax = max(dqmax, corners)  # track corners outside input data
+                dqmin = 1
+                if (dqmax < 65536) dqtype = "ushort"
+                else dqtype = "uint"
+                for (dqbit=dqmin; dqbit <= dqmax; dqbit*=2) {
 
-                imdelete (tmpdqint, verify-) 
+                    # Extract bit plane:
+                    imexpr("a & b", dqplane1, a=tmpdq, b=dqbit, dims="auto",
+                        intype="auto", outtype="real", refim="auto", verbose-)
+                    imstat(dqplane1, fields="npix", lower=1, upper=INDEF,
+                           format=no) | scan (ndq)
+
+                    # Process the plane if it has non-zero values:
+                    if (ndq > 0 || dqbit==corners) {
+
+                        if (intdbg) print ("bit plane " // dqbit)
+
+                        # Flag edge/corner regions outside the input data limits
+                        # in the DQ=8 plane only:
+                        if (dqbit == corners) blank = dqbit
+                        else blank = 0
+
+                        # The original code said transform "must be linear to
+                        # avoid bleeding", but one should really use the same
+                        # l_interptype as for SCI and apply a threshold.
+                        transform (dqplane1, dqplane2, fitnames = l_fitname, \
+                            database = l_database, interptype = l_interptype, \
+                            xlog = l_xlog, ylog = l_ylog, flux = yes, \
+                            logfiles = l_logfile, dx=dx, dy=dy, \
+                            x1=x1, x2=x2, y1=y1, y2=y2, nx=nx, ny=ny,
+                            blank=blank)
+                        imdelete (dqplane1, verify-, >& "dev$null")
+
+                        # Anything above dqthresh is considered contaminated,
+                        # so set to 1
+                        imexpr ("abs(a) > c ? b : 0", dqplane1, a=dqplane2, \
+                            b=dqbit, c=dqbit*dqthresh, dims="auto", \
+                            intype="auto", outtype=dqtype, refim="auto", \
+                            bwidth=0, btype="nearest", bpixval=0, \
+                            rangecheck+, verbose-, exprdb = "none")
+                        imdelete (dqplane2, verify-, >& "dev$null")
+
+                        # Accumulate transformed plane into output DQ:
+                        if (imaccess(dqaccum)) {
+                            imexpr("a | b", dqplane2, a=dqaccum, b=dqplane1,
+                                dims="auto", intype="auto", outtype=dqtype,
+                                refim="auto", verbose-)
+                            imdelete (dqplane1, verify-, >& "dev$null")
+                            imdelete (dqaccum, verify-, >& "dev$null")
+                            imrename (dqplane2, dqaccum, verbose-)
+                        } else {
+                            imrename (dqplane1, dqaccum, verbose-)
+                        }
+                    } else {
+                        imdelete (dqplane1, verify-, >& "dev$null")
+                    }
+                    if (dqbit==0) dqbit=1  # otherwise loop gets stuck at 0
+
+                }  # end loop over bit planes
+
+                imcopy (dqaccum, imgout // "[" // l_dq_ext // "," \
+                    // version // ",append]", verbose-)
+                imdelete (tmpdq//","//dqaccum, verify-, >& "dev$null")
             }
 
             # Copy across nsappwave info if no wavelength transform

@@ -1,4 +1,4 @@
-.help nstransform October2013 gemini.gnirs
+.help nstransform April2024 gemini.gnirs
 .ih
 NAME
 nstransform -- Rectify 2D spectra
@@ -28,6 +28,11 @@ Dispersion axis, if not defined from the header.
 Directory for files containing calibration files (feature input data 
 and fitting output).  If unspecified, \fIgnirs.database\fR will be used.
 .le
+.ls reference = ""
+Reference spectrum (must be 1D and linearized), whose wavelength sampling
+should be used for all output spectra. Should only be used for F2 MOS (see
+description).
+.le
 .ls fl_stripe = no
 Replace each spatial line in the image with the median non-zero value from
 that line.  This gives a reference arc image for wavelength calibrating 
@@ -46,6 +51,21 @@ Logarithmic y coordinate for TRANSFORM.
 .le
 .ls pixscale = 1.
 Pixel scale (arcsec) if \fIkey_pixscale\fR is not present (see below).
+.le
+.ls dqthresh = 0.1
+Level above which output pixels are considered contaminated when resampling
+DQ>0, as a fraction of unity. Any pixels receiving a greater total
+contribution than this from neighbouring input pixels flagged in the DQ
+plane will inherit their corresponding DQ bit code(s). This parameter
+therefore controls the growth of bad pixel identifications due to
+interpolation. A value of 0 will flag all affected pixels, but typically
+spreads out the identifications by at least an order of magnitude, which
+may be overly conservative, especially where the offending SCI values have
+already been cleaned. A value of 0.5 will roughly conserve the number of
+pixels flagged as bad in the input (in some cases affecting pairs of
+neighbours close to a mid-point, recalling that an oscillating interpolant
+can contribute >50% to each cross-sectional neighbour near a sharp edge
+such as those that occur in a Boolean mask).
 .le
 .ls logfile = ""
 Name of logfile. If empty, then the package logfile
@@ -107,6 +127,16 @@ set by NSFITCOORDS to define the limits that include all the data in the input
 while the other keywords are absent to select the same number of pixels as
 the input and a scale that provides that number of pixels between the
 specified limits.
+
+For F2 MOS data, it is desirable for the output spectra to have the same
+wavelength scale as the telluric standard, but this will not generally
+happen by default, especially if the telluric has been taken with the
+longslit. The \fIreference\fR parameter solves this problem by overriding
+the wavelength sampling derived from the header parameters with the sampling
+of the specified spectrum. This spectrum must be 1D, and the sampling will
+be derived from the CRPIX1, CRVAL1, and CD1_1 keywords and the number of
+pixels. A specific extension can be specified (e.g., [SCI,10]) or else the
+[SCI,1] extension will be used.
 
 The distortion and dispersion maps are specified by header keywords in the
 science extensions.  The keywords are FCDB for the database directory,

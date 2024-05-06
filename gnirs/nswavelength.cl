@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2015 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2022 Association of Universities for Research in Astronomy, Inc.
 
 procedure nswavelength (lampspectra) 
 
@@ -107,9 +107,10 @@ begin
     char    l_sci_ext = ""
     char    l_key_slit = ""
     char    l_key_dispaxis = ""
+    char    l_key_instrument = ""
 
     int     junk, nbad, naxis, nver, version, nxx, nyy, nspatial
-    bool    intdbg, haveifu, havexd, havemos, xd_is_straight
+    bool    intdbg, haveifu, havexd, havemos, f2, xd_is_straight
     struct  s_date, line
     char    badhdr, inphu, sdistphu, l_reference, secn, tmpstripe, tmpphu, imgin
     char    keyfound, tmpsci, tmpmedian, tmpout, key_value
@@ -120,6 +121,7 @@ begin
     haveifu = no
     havexd = no
     havemos = no
+    f2 = no
     l_reference = ""
 
     tmpstripe = mktemp ("tmpstripe")
@@ -186,6 +188,8 @@ begin
     if ("" == l_key_slit) badhdr = badhdr + " key_slit"
     junk = fscan (nsheaders.key_dispaxis, l_key_dispaxis)
     if ("" == l_key_dispaxis) badhdr = badhdr + " key_dispaxis"
+    junk = fscan (nsheaders.key_instrument, l_key_instrument)
+    if ("" == l_key_instrument) badhdr = badhdr + " key_instrument"
 
     if (l_logfile == "") {
         junk = fscan (gnirs.logfile, l_logfile)
@@ -302,6 +306,11 @@ begin
             haveifu = yes
         }
     }
+    keypar (inphu, l_key_instrument, silent+)
+    if (keypar.found)
+         if (keypar.value == "F2" || keypar.value == "Flam")
+             f2 = yes
+
     if (intdbg) print (l_key_slit // ": " // key_value)
     if (intdbg) print ("ifu: " // haveifu)
     if (intdbg) print ("mos: " // havemos)
@@ -462,14 +471,26 @@ begin
                 if (l_dispaxis == 1)
                     secn = "first column"
                 else
-                    secn = "first line"
+		    if (f2)
+		        secn = "middle line"
+	 	    else
+                        secn = "first line"
 
+#                nssdist (l_sdist, outsuffix="_sdist", pixscale=1, \
+#                    database=l_database, firstcoord=0, coordlist="", \
+#                    aptable=l_aptable, fl_inter=l_fl_inter, fl_dbwrite=yes, \
+#                    section=secn, nsum=l_nsum, ftype="emission", \
+#                    fwidth=10, cradius=10, threshold=50, minsep=10, match=-6, \
+#                    function="chebyshev", order=l_sdorder, sample="", \
+#                    niterate=3, low_reject=5, high_reject=5, grow=0, refit+, \
+#                    step=10, trace-, nlost=10, aiddebug="", \
+#                    logfile=l_logfile, verbose=l_verbose)
                 nssdist (l_sdist, outsuffix="_sdist", pixscale=1, \
                     database=l_database, firstcoord=0, coordlist="", \
                     aptable=l_aptable, fl_inter=l_fl_inter, fl_dbwrite=yes, \
-                    section=secn, nsum=l_nsum, ftype="emission", \
-                    fwidth=10, cradius=10, threshold=50, minsep=10, match=-6, \
-                    function="chebyshev", order=l_sdorder, sample="", \
+                    section=secn, nsum=5, ftype="emission", \
+                    fwidth=4, cradius=5, threshold=50, minsep=2, match=-6, \
+                    function="chebyshev", order=2, sample="", \
                     niterate=3, low_reject=5, high_reject=5, grow=0, refit+, \
                     step=10, trace-, nlost=10, aiddebug="", \
                     logfile=l_logfile, verbose=l_verbose)
@@ -524,9 +545,10 @@ begin
                 printlog ("NSWAVELENGTH: Generating s-distortion corrected \
                     arc.", l_logfile, l_verbose)
 
+		# fl_stripe was set to "yes", but F2 recipe uses "no"
                 nstransform (inimages=tmpout, outspectra=tmpstripe, \
-                    dispaxis=l_dispaxis, database=l_database, \
-                    fl_stripe+, interptype="poly3", xlog-, ylog-,\
+                    dispaxis=l_dispaxis, database=l_database, reference="", \
+                    fl_stripe=!f2, interptype="poly3", xlog-, ylog-,\
                     pixscale=1, logfile=l_logfile, verbose=l_verbose, debug=no)
                 if (nstransform.status != 0)
                     goto clean
@@ -597,8 +619,8 @@ begin
 
     # Clean up
 clean:
-    imdelete (tmpstripe // ", w" // tmpstripe // "," // tmpout, verify-, \
-        >& "dev$null")
+    #imdelete (tmpstripe // ", w" // tmpstripe // "," // tmpout, verify-, \
+    #    >& "dev$null")
     delete (tmpphu // "," // tmpsci, verify-, >& "dev$null")
     scanfile = ""
 
