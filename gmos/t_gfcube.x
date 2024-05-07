@@ -39,9 +39,9 @@ char sciname[SZ_FNAME], mdfname[SZ_FNAME], outname[SZ_FNAME],
      inst_name[SZ_KWVAL], varname[SZ_FNAME], dqname[SZ_FNAME],
      outvarname[SZ_FNAME], outdqname[SZ_FNAME], msg[SZ_LINE], 
      timestr[SZ_TIME], unit[SZ_KWVAL]
-pointer sciext, mdfext, varext, dqext, outext, inphu, outphu
-pointer outvarext, outdqext, outarr, outvararr, outdqarr, glog
-int fnum[1500], nc, xdim, ydim, ldim, lstart, noutpix, imexists, stat
+pointer sciext, mdfext, varext, dqext, inphu, outphu
+pointer outarr, outvararr, outdqarr, glog
+int fnum[1500], nc, xdim, ydim, ldim, lstart, noutpix, imexists
 real xc[1500], yc[1500], xmin, xmax, ymin, ymax, xsample, ysample
 real lcrpix, lcrval, lsample, flip
 real xadisp[6500], yadisp[6500], lc[6500]
@@ -469,7 +469,6 @@ procedure calcxydim(xmin, xmax, ymin, ymax, xsample, ysample, xdim, ydim)
 
 # Calculate output image dimensions
 
-pointer sciext
 real xmin, xmax, ymin, ymax, xsample, ysample
 int xdim, ydim
 
@@ -675,7 +674,6 @@ int lstart, ldim
 real lcrpix, lcrval, lsample, lc[ARB]
 
 pointer smw_wcs, smw_ct
-real x1, x2
 int l
 bool gotkw
 
