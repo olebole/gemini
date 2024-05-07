@@ -124,7 +124,7 @@ begin
     char    l_key_refimage, l_key_grating, l_key_grtilt, nodanswer
     char    l_key_date1, l_key_date2, l_task
     char    l_tabkey_slittilt, l_tabkey_slittilt_LS, secondop, inmaskname
-    char    indettype, indetector, ininstrument, ingrating, ingrtilt
+    char    indettype, indetector, ininstrument, ingrating
     char    inobsmode[200], refobsmode[200], thisobsmode
     char    tmpcorrim, tmppixels, tmponlypix, tmppiximg, tmp1dimg, tmp2dimg
     char    tmpoutimg, iminscoordds, tmp2dimgtilt
@@ -163,7 +163,7 @@ begin
     int     inobsdate, refobsdate, gmossccddate, gmossbiasdate, n_extentions
     int     ifuslit_precedence, first_stop, overlap
     real    refpix, refval, refxdelta, refydelta, thiscoeff, tilt
-    real    pi, ang_to_use, ycentre, maskpa
+    real    pi, ang_to_use, ycentre, maskpa, ingrtilt
     bool    l_fl_useprefix, isimaging, nocorrimages, alldone
     bool    norefimages, fl_filter_match, iscutLS, istilted, userdefined
     bool    userdefined_orig
