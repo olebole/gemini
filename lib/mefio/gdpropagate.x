@@ -39,19 +39,16 @@ bool ldebug
 pointer mef_open()
 int meindbnv()
 pointer memap()
-bool strneq()
 char tmpstr[SZ_LINE]
 int errc
-bool verbose,ftmp
+bool verbose #,ftmp
 bool clgetb()
 int errget()
-pointer immap()
-pointer tmpimp
 char tmpimname[SZ_FNAME]
 char tmpimname2[SZ_FNAME]
 bool mefexists()
 bool f_mefis
-errchk immap(), imunmap(), memap(),meindvnv(),mef_open(), mef_copy_extn(), mef_close(), meunmap() 
+errchk imunmap(), memap(),meindvnv(),mef_open(), mef_copy_extn(), mef_close(), meunmap() 
 
 begin
 	

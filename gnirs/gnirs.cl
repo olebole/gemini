@@ -1,4 +1,4 @@
-# Copyright(c) 2003-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2003-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # Package script for the gnirs package
 #
@@ -16,6 +16,8 @@
 #          Jan  30, 2015 KL     Release v1.13
 #	   Dec   7, 2015 KL	Release v1.13.1
 #          Jul  20, 2017 KL     Release v1.14
+#          Jun   8, 2022 KL     Release v1.15
+#          Apr  22, 2024 KL     Release v1.16
 #
 # load necessary packages - if anything else than loaded
 # by gemini should be necessary
@@ -59,6 +61,8 @@ task nfcube=gnirs$nfcube.cl
 task nxdisplay=gnirs$nxdisplay.cl
 task nvnoise=gnirs$nvnoise.cl
 task nstelluric=gnirs$nstelluric.cl
+task nfnormslices=gnirs$nfnormslices.cl
+task nfapsum=gnirs$nfapsum.cl
 
 # Cookbooks
 task gnirsinfo=gnirs$gnirsinfo.cl

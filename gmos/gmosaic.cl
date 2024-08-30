@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gmosaic (inimages)
 
@@ -157,12 +157,12 @@ begin
     #   instrument: North = 1; South = 2
     # chip set:
     #    original = 1; blue set = 2 (GMOS-S only and new GMOS-N EEV2 CCDs;
-    #        hamamatsu upgrades = 3
+    #        hamamatsu upgrades = 3, GS hamamatsu replacements = 4
     # chip: 3-amp mode: chip 1 = 1; chip 2 = 2; chip 3 = 3
     #       6-amp mode: amp1-2 => chip 1; amp3-4 => chip 2; amp5-6 => chip 3
     #       12-amp mode: amp1-4 => chip 1; amp5-8 => chip 2; amp9-12 => chip 3
     #
-    real    lxshift[2,3,3], lyshift[2,3,3], lrotation[2,3,3], lxbshift[2,3,3]
+    real    lxshift[2,4,3], lyshift[2,4,3], lrotation[2,4,3], lxbshift[2,4,3]
     real    lxrot[3], lyrot[3]
     int     refextn, refextn_naxis1
 
@@ -436,9 +436,37 @@ begin
     ##M applies the xshift by lxbshift / xbin. GG says that the shift for all
     ##M binning should be -1.2. However, the probelem for X binning of 4 should
     ##M be small but will be fixed in the near future. 20141028 - MS 
-    lxbshift[2,3,1] = -2.4 # GG  - updated 20141020
+    lxbshift[2,3,1] = -2.2 # GG  - updated 20211207 From CSimpson
     lxbshift[2,3,2] = 0.0  # OK 
-    lxbshift[2,3,3] = 0.0  # OK
+    lxbshift[2,3,3] = 1.0  # OK
+
+    ###########################################################
+    ####################################################
+    ## Transformation: GMOS-SOUTH - New CCDs (Hamamatsu)
+    ##GG updated December 2023
+
+    # GMOS-S - Unbinned - Chip 1 New CCDs
+
+    lxshift[2,4,1]      =   -3.5 # GG 2023dec20
+    lyshift[2,4,1]      =   -1.1 # GG 2023dec21
+    lrotation[2,4,1]    =   0.0 # GG 20141021
+
+    # GMOS-S - Unbinned - Chip 2 New CCDs
+    lxshift[2,4,2]      =   0.0
+    lyshift[2,4,2]      =   0.0
+    lrotation[2,4,2]    =   0.0
+
+    # GMOS-S - Unbinned - Chip 3 New CCDs
+    lxshift[2,4,3]      =   1.8 # GG 2023dec20
+    lyshift[2,4,3]      =   1.05 # GG 2023dec21
+    lrotation[2,4,3]    =   0.0 # GG 20141021
+
+    # GMOS-S - Binned - Chips 1,2,3 New CCDs
+    ##M NOTE: There is a potential bug here for X binning of 4. The code
+    ##M applies the xshift by lxbshift / xbin.
+    lxbshift[2,4,1] = -4.8 # GG 2023dec21
+    lxbshift[2,4,2] = 0.0  # OK 
+    lxbshift[2,4,3] = 2.8  # OK 2023dec21
 
     ###########################################################
     ###########################################################
@@ -999,7 +1027,12 @@ begin
             hselect (currentimg//"[0]", "DETTYPE", yes) | scan(l_struct)
             if (l_struct == "S10892") {
                 # Hamamatsu CCDs
-                iccd = 3
+                hselect (currentimg//"[0]", "DETECTOR", yes) | scan(l_struct)
+                if (l_struct == "GMOS + Ham-2") {
+                    iccd = 4 # Hamamatsus 2023
+                } else {
+                    iccd = 3 # Hamamatsus 2014
+                }
             } else {
                 hselect (currentimg//"[0]", "DETECTOR", yes) | scan(l_struct)
                 if (l_struct == "GMOS + Blue1 + new CCD1") {
@@ -1201,7 +1234,7 @@ begin
 
             glogprint (l_logfile, "gmosaic", "status", type="fork", \
                 fork="backward", child="gtile", verbose=l_verbose )
-
+                
             if (gtile.status != 0) {
                 errmsg = "GTILE returned a non-zero status"
                 status = 99
@@ -2275,7 +2308,7 @@ begin
         # the next one.
 
         delete (tmpmdf//".fits", verify-, >& "dev$null")
-        delete (tmpgtiledimg, verify-, >& "dev$null")
+        delete (tmpgtiledimg//".fits", verify-, >& "dev$null")
         delete (real_currentimg//".fits", verify-, >& "dev$null")
         imdelete (tmpimg, verify-, >& "dev$null")
         for (k=chipstart; k<=chipstop; k=k+1) {

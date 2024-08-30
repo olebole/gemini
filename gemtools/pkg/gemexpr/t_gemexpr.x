@@ -292,9 +292,9 @@ begin
     }
     
     # JUGGLE OUTTYPE
-    call clgstr("outtype", outtype, SZ_LINE)
+    call clgstr("outtype", Memc[outtype], SZ_LINE)
     
-    if (strcmp(outtype, "default") == 0) {
+    if (strcmp(Memc[outtype], "default") == 0) {
         if (intype >= TY_DOUBLE) {
             call clpstr("outtype", "double")
         } else {
@@ -323,7 +323,7 @@ begin
         return
     }
     # fix the outtype juggle above so it's right in uparm
-    call clpstr("outtype", outtype)
+    call clpstr("outtype", Memc[outtype])
     call mtstamp(outfn, "GEMARITH")
     
 
@@ -403,7 +403,6 @@ bool 	strne(), streq()
 bool 	clgetb()
 int		clgeti()
 int 	access(),imaccess()
-int		strlen()
 bool 	allwhite()
 #---
 include "../../../lib/mefio/mefiocommon.h"

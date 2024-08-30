@@ -1,4 +1,4 @@
-# Copyright(c) 2003-2011 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2003-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # Help directory for the gnirs package
 
@@ -33,6 +33,8 @@ nfcube            hlp = doc$nfcube.hlp, src=gnirs$nfcube.cl
 nxdisplay         hlp = doc$nxdisplay.hlp, src=gnirs$nxdisplay.cl
 nvnoise           hlp = doc$nvnoise.hlp, src=gnirs$nvnoise.cl
 nstelluric        hlp = doc$nstelluric.hlp, src=gnirs$nstelluric.cl
+nfapsum           hlp = doc$nfapsum.hlp, src=gnirs$nfapsum.cl
+nfnormslices      hlp = doc$nfnormslices.hlp, src=gnirs$nfnormslices.cl
 
 gnirsinfo         hlp = doc$gnirsinfo.hlp
 gnirsinfols       hlp = doc$gnirsinfols.hlp

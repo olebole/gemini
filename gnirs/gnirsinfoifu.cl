@@ -1,8 +1,8 @@
-# Copyright(c) 2004-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2004-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gnirsinfoifu
 
-char version {"20Jul2017",prompt="Package version date"}
+char version {"22Apr2024",prompt="Package version date"}
 
 begin
 

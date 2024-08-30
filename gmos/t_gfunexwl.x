@@ -27,19 +27,19 @@ int  ncols, xord, yord
 # Local variables:
 char wavesciname[SZ_FNAME], wavephuname[SZ_FNAME] 
 char tracedbname[SZ_FNAME], wavedbname[SZ_FNAME]
-char outwavname[SZ_FNAME], dbsuff[SZ_FNAME], msg[SZ_LINE], ccdsum[SZ_KWVAL]
+char outwavname[SZ_FNAME], dbsuff[SZ_FNAME], ccdsum[SZ_KWVAL]
 char sciext[SZ_FNAME], wavext[SZ_FNAME], detsec[SZ_KWVAL], maskname[SZ_KWVAL]
 pointer wavephu, wavesci, wavedbim, outphu, outwav, outdat
-pointer ap, aps, cf, id, sf, iarr, jarr
+pointer ap, aps, id, sf, iarr, jarr
 int col, line, line1, line2, nap, naps, firstline[1000], lastline[1000], axis
-int ext, nsci, nslit, lap, tap, block, nlim, nlimits, c1, c2, bin[2]
+int ext, nsci, nslit, lap, block, nlim, nlimits, c1, c2, bin[2]
 int  i, j, il, ih, jl, jh, ni, nj, nio, njo, njr, npix, st, idx
 real coord, step, y, limit[1000], ulim, llim, wl
 bool debug, gendbim
 
-int clgeti(), imgeti(), sscan(), parsesec(), parseints(), imaccess()
+int clgeti(), imgeti(), parsesec(), parseints(), imaccess()
 int gstrmatch(), strsearch()
-pointer immap(), gt_init(), imgl2r(), impl2r(), imps2r()
+pointer immap(), imgl2r(), impl2r(), imps2r()
 real apcveval()
 double id_fitpt()
 bool new_block()
@@ -441,7 +441,7 @@ int procedure parsesec(str, il, ih, jl, jh)
 char str[ARB]
 int il, ih, jl, jh
 
-int i, len, nch
+int i, len
 int strlen(), ctoi()
 
 begin

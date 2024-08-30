@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2013 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsmdfhelper (mdf, row, image)
 
@@ -301,7 +301,7 @@ begin
 
                 corner = xdcorner
                 specorder = specord
-                slitwidth = ixhi - ixlo - corner
+                slitwidth = ixhi - ixlo - abs(corner)
 
             } else {
                 printlog ("ERROR - " // l_logname // ": Historical MDF \
@@ -466,7 +466,7 @@ begin
 
                 corner = xdcorner
                 specorder = specord
-                slitwidth = ixhi - ixlo - corner
+                slitwidth = ixhi - ixlo - abs(corner)
 
             } else if (imarea == strlwr (l_area) || \
                 mparea == strlwr (l_area)) {
@@ -519,7 +519,7 @@ begin
 
                 corner = xdcorner
                 specorder = specord
-                slitwidth = ixhi - ixlo - corner
+                slitwidth = ixhi - ixlo - abs(corner)
 
             } else {
                 printlog ("ERROR - " // l_logname // ": Unexpected area " \

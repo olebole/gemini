@@ -1,4 +1,4 @@
-.help nstelluric November2011 gemini.gnirs
+.help nstelluric June2022 gemini.gnirs
 .ih
 NAME
 nstelluric -- remove telluric features from 1D spectra in MEF format
@@ -90,7 +90,7 @@ spectrum.
 Rejection parameters for FIT1D.
 .le
 .ls ifuextn = 12
-The extension version to use for IFU data (see below).
+The extension version to use for IFU or F2 MOS data (see below).
 .le
 .ls fl_inter = no
 Enter an interactive graphical mode to search for the best shift
@@ -172,6 +172,11 @@ calculated using calibration and object spectra from extension
 \fIifuextn\fR.  This correction may not be correct if the wavelength
 solutions of the different science extensions vary, so the task will
 warn if NSTRANSFORM has not been used to process IFU observations.
+For F2 MOS data, \fIifuextn\fR should correspond to the extension of the
+object spectrum with the highest continuum signal-to-noise ratio, i.e.,
+the one most suitable for determining the global correction. If
+\fIifuextn\fR = 0, then a separate correction will be determined for
+each object spectrum.
 .ih
 EXAMPLES
 1.  Correct the science spectrum, science.fits, with the telluric standard,

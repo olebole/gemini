@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsextract (inimages) 
 
@@ -33,6 +33,7 @@ bool    fl_usetabap {no, prompt = "Use upper and lower apertures specified in ap
 bool    fl_flipped  {yes, prompt = "Flipped in dispersion direction?"}  # OLDP-3
 bool    fl_project  {no, prompt = "Project spectra to 1D if not using apall?"} # OLDP-2
 bool    fl_findneg  {no, prompt = "Find and extract a negative spectrum?"} # OLDP-2
+bool    fl_corner   {yes, prompt = "Blank corners, if specified in input DQ?"}
 char    bgsample    {"*", prompt = "Default sample for background for apall"} # OLDP-3
 char    trace       {"", prompt = "Reference trace for apall"}          # OLDP-2
 int     tr_nsum     {10, prompt = "Number of dispersion lines to sum in trace"} # OLDP-3
@@ -69,7 +70,7 @@ begin
     char    l_aptable = ""
     bool    l_fl_usetabap
     bool    l_fl_flipped
-    bool    l_fl_project, l_fl_findneg
+    bool    l_fl_project, l_fl_findneg, l_fl_corner
     char    l_bgsample = ""
     char    l_trace = ""
     int     l_tr_nsum, l_tr_step, l_tr_nlost
@@ -107,9 +108,10 @@ begin
     char    imlog, imgin, imgout
     char    tsci, tvar, tdq, tmplog, sdum
     char    scispec, varspec, dqspec, varb, dqb, unused
+    char    scicorners, varcorners, dqcorners
     char    l_temp, l_logfilesave, l_databasesave
     bool    l_verbosesave, useinputvar, useinputdq, stored
-    int     l_dispaxissave, numext
+    int     l_dispaxissave, numext, corners
     char    tmpfile1, tmpinlist, tmprootlist, tmpoutlist
     char    sec, imcombtdq, keyfound
     int     varpl, nmax, appix
@@ -123,6 +125,7 @@ begin
     stored = no
     status = 1
     unused = "(unused)"
+    corners = 8  # unilluminated corner DQ (differs from usual convention)
 
     tmpfile1    = mktemp ("tmpfile1") 
     tmpinlist   = mktemp ("tmpinl") 
@@ -165,6 +168,7 @@ begin
     l_fl_flipped =  fl_flipped
     l_fl_project =  fl_project
     l_fl_findneg =  fl_findneg
+    l_fl_corner =   fl_corner
     l_bgsample =    bgsample # Can contain spaces
     junk = fscan (  trace, l_trace)
     l_tr_nsum =     tr_nsum
@@ -327,8 +331,8 @@ begin
                         l_logfile, verbose+) 
                 } else {
                     used = yes
-                    print (img // " " // version // " " // (numext > 1), \
-                        >> tmpinlist)
+                    print (img // " " // version // " " // \
+                        (numext > 1 && l_aptable != ""), >> tmpinlist)
                 }
                 # Check if variance and dq planes exist, if required
                 useinputvar = no
@@ -584,10 +588,32 @@ begin
         tsci = mktemp ("tmpsci")
         scispec = mktemp ("tmpscispec") 
         varspec = mktemp ("tmpvarspec") 
-        dqspec = mktemp ("tmpdqspec") 
+        dqspec = mktemp ("tmpdqspec")
+
+        # Blank out corner pixels in copies of input, if requested
+        if (l_fl_corner && useinputdq) {
+            scicorners = mktemp ("tmpscicorners")
+            varcorners = mktemp ("tmpvarcorners")
+            dqcorners = mktemp ("tmpdqcorners")
+            expr = "b & "//corners//" ? 0 : a"
+            imexpr (expr, scicorners, a=imgin//sec, b=imgin//secdq,
+                dims="auto", intype="auto", outtype="auto", refim="a",
+                verbose-)
+            if (fl_addvar || useinputvar)
+                imexpr (expr, varcorners, a=imgin//secvar, b=imgin//secdq,
+                    dims="auto", intype="auto", outtype="auto", refim="a",
+                    verbose-)
+            imexpr (expr, dqcorners, a=imgin//secdq, b=imgin//secdq,
+                dims="auto", intype="auto", outtype="auto", refim="a",
+                verbose-)
+        } else {
+            scicorners = imgin // sec
+            varcorners = imgin // secvar
+            dqcorners = imgin // secdq
+        }
 
         printlog ("", l_logfile, l_verbose) 
- 
+
         ap_line = l_line
         ap_order = l_tr_order
         ap_sample = l_tr_sample
@@ -746,7 +772,7 @@ begin
 
             dotrace = yes
             if (no == l_fl_trace) {
-                dotrace = ! access (dbtracename)
+                #dotrace = ! access (dbtracename)
                 if (no == dotrace) {
                     printlog ("NSEXTRACT: Using previous trace from " \
                         // dbtracename, l_logfile, l_verbose)
@@ -792,7 +818,7 @@ begin
                 if (l_fl_skylines) {
                     tmpvar = mktemp ("tmpvar")
                     if (debug) print ("skyline variance: " // tmpvar)
-                    improject (imgin // secvar, tmpvar, \
+                    improject (varcorners, tmpvar, \
                         projaxis=(3-l_dispaxis), average+, highcut=0.0, \
                         lowcut=0.0, pixtype="real", verbose-)
                     # clunky bug-fix
@@ -812,18 +838,18 @@ begin
                     }
                     imdelete (tmpvar, verify-, >& "dev$null")
                 } else {
-                    imstat (imgin // secvar, fields="midpt", lower=INDEF, \
+                    imstat (varcorners, fields="midpt", lower=INDEF, \
                         upper=INDEF, nclip=0, lsigma=INDEF, usigma=INDEF, \
                         binwidth=0.1, format-, cache-) | scan (medn)
                     if (debug) print ("constant variance: " // medn)
-                    imcalc (imgin // secvar, tmpscivar, str (medn), \
+                    imcalc (varcorners, tmpscivar, str (medn), \
                         pixtype="old", nullval=0.0, verbose-)
                 }
-                imarith (imgin // sec, "+", tmpscivar, tmpscivar, \
+                imarith (scicorners, "+", tmpscivar, tmpscivar, \
                     divzero=0.0, hparams="", pixtype="", calctype="", \
                     verbose-, noact-)
             } else {
-                tmpscivar = imgin // sec
+                tmpscivar = scicorners
             }
 
             # All direct values match defaults except:
@@ -858,7 +884,7 @@ begin
                 # Run apall without weights for variance plane
                 # Otherwise they are the same call as above
                 if (debug) print ("calling apall for var")
-                apall (input=imgin // secvar, nfind=1, output=specvara, \
+                apall (input=varcorners, nfind=1, output=specvara, \
                     apertures="", format="multispec", references=tmpscivar, \
                     profiles="", interactive-, find-, recenter-, resize-, \
                     edit-, trace-, fittrace-, extract+, extras-, review-, \
@@ -884,7 +910,7 @@ begin
                 # Run apall without weights for DQ plane
                 # Otherwise they are the same call as above
                 if (debug) print ("calling apall for dq")
-                apall (input=imgin // secdq, nfind=1, output=specdqa, \
+                apall (input=dqcorners, nfind=1, output=specdqa, \
                     apertures="", format="multispec", references=tmpscivar, \
                     profiles="", interactive-, find-, recenter-, resize-, \
                     edit-, trace-, fittrace-, extract+, extras-, review-, \
@@ -906,14 +932,12 @@ begin
                 if (debug) print ("apall done for dq")
             }
 
-            if (l_fl_addvar) {
+            if (l_fl_addvar)
                 imdelete (tmpscivar, verify-, >& "dev$null")
-                # rename self-trace
-                if ("" == l_trace && dotrace) {
-                    rename (l_database // "/ap" // tmpscivar, \
-                        dbtracename, field="all")
-                }
-            }
+            # rename self-trace
+            if ("" == l_trace && dotrace && tmpscivar != imgin // sec)
+                rename (l_database // "/ap" // tmpscivar, \
+                    dbtracename, field="all")
 
             if (access (dbtracename) ) {
                 if (debug) print ("scanning for centre")
@@ -935,8 +959,11 @@ begin
 
                 printlog ("", l_logfile, l_verbose) 
                 imdelete ("neg_" // imgin, verify-, >& "dev$null")
-                imarith (imgin // sec, "*", -1.0, "neg_" // imgin, verbose-) 
+                imarith (scicorners, "*", -1.0, "neg_" // imgin, verbose-) 
 
+                # JT: This code was already broken and I'd need CVS & the RTF
+                # working again to clarify the intention, so I've just updated
+                # the variables to go with my changes above.
                 if (l_fl_addvar) {
                     tmpscivar = mktemp ("tmpscivar")
                     if (l_fl_skylines) {
@@ -964,11 +991,11 @@ begin
                         }
                         imdelete (tmpvar, verify-, >& "dev$null")
                     } else {
-                        imstat (imgin // secvar, fields="midpt", lower=INDEF, \
+                        imstat (varcorners, fields="midpt", lower=INDEF, \
                             upper=INDEF, nclip=0, lsigma=INDEF, usigma=INDEF, \
                             binwidth=0.1, format-, cache-) | scan (medn)
                         if (debug) print ("constant variance: " // medn)
-                        imcalc (imgin // secvar, tmpscivar, str (medn), \
+                        imcalc (varcorners, tmpscivar, str (medn), \
                             pixtype="old", nullval=0.0, verbose-)
                     }
                     imarith ("neg_" // imgin // sec, "+", tmpscivar, \
@@ -976,7 +1003,7 @@ begin
                         calctype="", verbose-, noact-)
                 } else {
                     # Should this be "neg_" // imgin ???
-                    tmpscivar = imgin // sec
+                    tmpscivar = scicorners
                 }
 
                 if (debug) print ("calling apall")
@@ -1006,7 +1033,7 @@ begin
                 if (useinputvar) {
                     if (debug) print ("calling apall for var for negative \
                         spectrum")
-                    apall (input=imgin // secvar, nfind=1, output=specvarb, \
+                    apall (input=varcorners, nfind=1, output=specvarb, \
                         apertures="", format="multispec", \
                         references=tmpscivar, profiles="", interactive-, \
                         find-, recenter-, resize-, edit-, trace-, fittrace-, \
@@ -1032,7 +1059,7 @@ begin
                 if (useinputdq) {
                     if (debug) print ("calling apall for dq for negative \
                         spectrum")
-                    apall (input=imgin // secdq, nfind=1, output=specdqb, \
+                    apall (input=dqcorners, nfind=1, output=specdqb, \
                         apertures="", format="multispec", \
                         references=tmpscivar, profiles="", interactive-, \
                         find-, recenter-, resize-, edit-, trace-, fittrace-, \
@@ -1057,14 +1084,12 @@ begin
                         spectrum")
                 }
 
-                if (l_fl_addvar) {
+                if (l_fl_addvar)
                     imdelete (tmpscivar, verify-, >& "dev$null")
-                    # delete self-trace (what else?)
-                    if ("" == l_trace && dotrace) {
-                        delete (l_database // "/ap" // tmpscivar, \
-                            verify-, >& "dev$null")
-                    }
-                }
+                # delete self-trace (what else?)
+                if ("" == l_trace && dotrace && tmpscivar != imgin // sec)
+                    delete (l_database // "/ap" // tmpscivar, \
+                        verify-, >& "dev$null")
 
                 sarith (speca, "+", specb, scispec, apertures=1, bands=1, \
                     reverse-, format="multispec", verbose-) 
@@ -1072,6 +1097,16 @@ begin
                 # Now get the variance plane
 
                 if (useinputvar) {
+
+                    # If using a temp copy of the input with corners blanked,
+                    # rename resulting database after the expected file (once
+                    # it includes both A & B positions:
+                    if (varcorners != imgin // secvar) {
+                        rename (l_database // "/ap" // varcorners, \
+                            l_database // "/ap" // imgin // "_" // l_var_ext \
+                            //"_"//version//"_", field="all")
+                    }
+
                     # In this case, weights=none, so no variance plane is 
                     # created by apall. Use the input variance plane to 
                     # create the output variance plane
@@ -1091,6 +1126,16 @@ begin
                 } 
 
                 if (useinputdq) {
+
+                    # If using a temp copy of the input with corners blanked,
+                    # rename resulting database after the expected file (once
+                    # it includes both A & B positions):
+                    if (dqcorners != imgin // secdq) {
+                        rename (l_database // "/ap" // dqcorners, \
+                            l_database // "/ap" // imgin // "_" // l_dq_ext \
+                            //"_"//version//"_", field="all")
+                    }
+
                     # Now get the DQ plane. If more than 50% of the pixels 
                     # in the aperture are bad, mark the output pixel in 
                     # the 1D DQ plane as bad
@@ -1147,6 +1192,16 @@ begin
                 imcopy (speca // "[*,1,1]", scispec, verbose-) 
 
                 if (useinputvar) {
+
+                    # If using a temp copy of the input with corners blanked,
+                    # rename resulting database after the expected file (now
+                    # we've finished adding entries):
+                    if (varcorners != imgin // secvar) {
+                        rename (l_database // "/ap" // varcorners, \
+                            l_database // "/ap" // imgin // "_" // l_var_ext \
+                            //"_"//version//"_", field="all")
+                    }
+
                     # In this case, weights=none, so no variance plane is 
                     # created by apall. Use the input variance plane to 
                     # create the output variance plane
@@ -1162,7 +1217,17 @@ begin
                         verbose-, noact-) 
                 }
 
-                if (useinputdq) {
+              if (useinputdq) {
+
+                    # If using a temp copy of the input with corners blanked,
+                    # rename resulting database after the expected file (now
+                    # we've finished adding entries):
+                    if (dqcorners != imgin // secdq) {
+                        rename (l_database // "/ap" // dqcorners, \
+                            l_database // "/ap" // imgin // "_" // l_dq_ext \
+                            //"_"//version//"_", field="all")
+                    }
+
                     # Now get the DQ plane. If more than 50% of the pixels 
                     # in the aperture are bad, mark the output pixel in 
                     # the 1D DQ plane as bad
@@ -1262,7 +1327,7 @@ begin
             apdefault.lower = ap_lower
             apdefault.upper = ap_upper
 
-            specred.apfind (imgin // sec, 1, apertures="", \
+            specred.apfind (scicorners, 1, apertures="", \
                 references="", interact=l_fl_inter, find+, \
                 recenter-, resize-, edit+, line=l_line, \
                 nsum=l_nsum, minsep=5., maxsep=1000., \
@@ -1271,6 +1336,11 @@ begin
             # Restore old apdefault settings
             apdefault.lower = backup_lower
             apdefault.upper = backup_upper
+
+            # If using a temp copy of the input with corners blanked, rename
+            # resulting database after the expected file:
+            if (scicorners != imgin // sec)
+                rename (l_database // "/ap" // scicorners, imlog, field="all")
 
             if (access (imlog) ) {
                 # Use the upper and lower aperture values from the database
@@ -1318,39 +1388,46 @@ begin
                 ap_lower = nint(ycp + ymin)
                 ap_upper = nint(ycp + ymax)
                 imgsec = "[*," // ap_lower // ":" // ap_upper // "]"
-                keypar (imgin // sec, "i_naxis1", silent+)
-
+                keypar (scicorners, "i_naxis2", silent+)
             } else {
                 printlog ("NSEXTRACT: Using aperture " // nint(xmin) // ":" \
                     // xmax, l_logfile, l_verbose)
                 ap_lower = nint(xcp + xmin)
                 ap_upper = nint(xcp + xmax)
                 imgsec = "[" // ap_lower // ":" // ap_upper // ",*]"
-                keypar (imgin // sec, "i_naxis2", silent+)
+                keypar (scicorners, "i_naxis1", silent+)
             }
             nmax = int (keypar.value)
 
-            if (ap_lower < 1 || ap_upper > nmax) {
-                printlog ("ERROR - NSEXTRACT: Aperture too large \
-                    (reduce upper / lower)", l_logfile, verbose+) 
-                printlog ("                   Currently " // imgsec, \
-                    l_logfile, verbose+) 
-                goto clean
+	    # CJS: Let's not be idiots here; if the aperture extends out
+	    # of bounds, do something sensible
+	    if (ap_lower < 1 || ap_upper > nmax) {
+	        printlog ("WARNING - NSEXTRACT: Aperture extends beyond \
+                    image boundary", l_logfile, verbose+)
+                printlog ("    Reducing from " // imgsec, l_logfile, verbose+) 
+		if (ap_lower < 1)
+                    ap_lower = 1
+		if (ap_upper > nmax)
+                    ap_upper = nmax
+		if (l_dispaxis == 1)
+                    imgsec = "[*," // ap_lower // ":" // ap_upper // "]"
+                else
+                    imgsec = "[" // ap_lower // ":" // ap_upper // ",*]"
             }
 
             printlog ("NSEXTRACT: Using section "// imgsec //" for \
                 extraction", l_logfile, l_verbose)
 
-            if (debug) print ("copy " // imgin // sec // imgsec)
-            imcopy (imgin // sec // imgsec, scispec, verbose-) 
+            if (debug) print ("copy " // scicorners // imgsec)
+            imcopy (scicorners // imgsec, scispec, verbose-) 
 
             if (useinputvar) {
-                if (debug) print ("copy " // imgin // secvar // imgsec)
-                imcopy (imgin // secvar // imgsec, varspec, verbose-) 
+                if (debug) print ("copy " // varcorners // imgsec)
+                imcopy (varcorners // imgsec, varspec, verbose-) 
             }
             if (useinputdq) {
-                if (debug) print ("copy " // imgin // secdq // imgsec)
-                imcopy (imgin // secdq // imgsec, dqspec, verbose-)
+                if (debug) print ("copy " // dqcorners // imgsec)
+                imcopy (dqcorners // imgsec, dqspec, verbose-)
             }
 
             if (l_fl_findneg) {
@@ -1362,7 +1439,7 @@ begin
 
                 printlog ("", l_logfile, l_verbose) 
                 imdelete ("neg_" // imgin, verify-, >& "dev$null")
-                imarith (imgin // sec, "*", -1.0, "neg_" // imgin, verbose-) 
+                imarith (scicorners, "*", -1.0, "neg_" // imgin, verbose-) 
 
                 imlog = l_database // "/ap" // "neg_" // imgin
                 if (access (imlog))
@@ -1435,7 +1512,7 @@ begin
                     ap_lower = nint(ycn + ymin)
                     ap_upper = nint(ycn + ymax)
                     imgsec = "[*," // ap_lower // ":" // ap_upper // "]"
-                    keypar (imgin // sec, "i_naxis1", silent+)
+                    keypar (scicorners, "i_naxis1", silent+)
 
                 } else {
                     printlog ("NSEXTRACT: Using aperture " // nint(xmin) //\
@@ -1443,7 +1520,7 @@ begin
                     ap_lower = nint(xcn + xmin)
                     ap_upper = nint(xcn + xmax)
                     imgsec = "[" // ap_lower // ":" // ap_upper // ",*]"
-                    keypar (imgin // sec, "i_naxis2", silent+)
+                    keypar (scicorners, "i_naxis2", silent+)
                 }
                 nmax = int (keypar.value)
 
@@ -1458,8 +1535,8 @@ begin
                 printlog ("NSEXTRACT: Using section "// imgsec //" for \
                     extraction", l_logfile, l_verbose)
 
-                if (debug) print ("copy " // imgin // sec // imgsec)
-                imcopy (imgin // sec // imgsec, specb, verbose-) 
+                if (debug) print ("copy " // scicorners // imgsec)
+                imcopy (scicorners // imgsec, specb, verbose-) 
 
                 y1 = ycp-ycn
                 y2 = mod (y1, int (y1) ) 
@@ -1468,14 +1545,14 @@ begin
                 imdelete (specb, verify-, >& "dev$null")
 
                 if (useinputvar) {
-                    if (debug) print ("copy " // imgin // secvar // imgsec)
-                    imcopy (imgin // secvar // imgsec, varb, verbose-)
+                    if (debug) print ("copy " // varcorners // imgsec)
+                    imcopy (varcorners // imgsec, varb, verbose-)
                     imarith (varspec, "+", varb, varspec, verbose-, noact-) 
                     imdelete (varb, verify-, >& "dev$null")
                 }
                 if (useinputdq) {
-                    if (debug) print ("copy " // imgin // secdq // imgsec)
-                    imcopy (imgin // secdq // imgsec, dqb, verbose-) 
+                    if (debug) print ("copy " // dqcorners // imgsec)
+                    imcopy (dqcorners // imgsec, dqb, verbose-) 
                     tmpdq = mktemp ("tmpdq")
                     imrename (dqspec, tmpdq, verbose-)
                     addmasks(tmpdq//","//dqb, dqspec, "im1 || im2", flags=" ")
@@ -1608,6 +1685,11 @@ begin
                 delete (imcombtdq // ".pl", verify-, >& "dev$null")
             }
         }
+
+        # Remove temporary copies of input wth the corners blanked out:
+        if (l_fl_corner && useinputdq)
+            imdelete (scicorners // "," // varcorners // "," // dqcorners,
+                    verify-, >& "dev$null")
 
         # Create the output image
         imcopy (scispec, imgout // "[" // l_sci_ext // ver // ",append]", \

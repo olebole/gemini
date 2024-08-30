@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2011 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2022 Association of Universities for Research in Astronomy, Inc.
 
 # combined combiner code - called by nscombine and nsstack
 
@@ -102,6 +102,7 @@ begin
     bool    l_debug
     bool    l_force
 
+    char    l_key_instrument = ""
     char    l_key_pixscale = ""
     char    l_key_xoff = ""
     char    l_key_yoff = ""
@@ -117,7 +118,7 @@ begin
     int     varext, dqext, index, nbad, i, junk, nsci
     char    badhdr, tmp, tmpout, tmpdel, phu, imgin, extname, target
     bool    intdbg, dynout, first, shfted
-    char    imgout, imgnrej, imgname, keywdname
+    char    imgout, imgnrej, imgname, keywdname, wcs_source
     struct  sdate, line
     char    tmpimages, tmpokimages, tmptarget, tmpoffset, tmpshiftcoo
     char    tmpshift, img, keyfound, tmpnrej, tmpshiftout2
@@ -177,11 +178,14 @@ begin
 
 
     shft_suffix = "_shift" 
+    wcs_source = "phu"
 
     status = 1
     intdbg = no
 
     badhdr = ""
+    junk = fscan (nsheaders.key_instrument, l_key_instrument)
+    if ("" == l_key_instrument) badhdr = badhdr + " key_instrument"
     junk = fscan (  nsheaders.key_pixscale, l_key_pixscale)
     if ("" == l_key_pixscale) badhdr = badhdr + " key_pixscale"
     junk = fscan (  nsheaders.key_xoff, l_key_xoff)
@@ -337,6 +341,11 @@ begin
                 // " not PREPAREd.", l_logfile, l_verbose) 
             nbad += 1
         }
+	# CJS: F2 offsets better than absolute WCS
+	keypar (imgin // "[0]", l_key_instrument, silent+)
+        if (keypar.found)
+             if (keypar.value == "F2" || keypar.value == "Flam")
+                 wcs_source = "none"
     }
 
     if (nbad > 0) {
@@ -450,7 +459,7 @@ begin
         gemoffsetlist ("@" // tmpokimages, img, \
             distance = l_tolerance, \
             age = INDEF, fl_younger+, fl_nearer+, fl_noref-, \
-            wcs_source = "phu", targetlist = tmptarget, \
+            wcs_source = wcs_source, targetlist = tmptarget, \
             direction = 3, offsetlist = tmpoffset, key_xoff = l_key_xoff, \
             key_yoff = l_key_yoff, logfile = l_logfile, \
             verbose = l_debug, key_date="", key_time = "", force = l_force) 
@@ -506,7 +515,7 @@ begin
                 gemoffsetlist ("@" // tmptarget, target, \
                     distance = l_tolerance, \
                     age = INDEF, fl_younger+, fl_nearer+, fl_noref+, \
-                    wcs_source = "phu", targetlist = "dev$null", \
+                    wcs_source = wcs_source, targetlist = "dev$null", \
                     direction = 3, offsetlist = "dev$null", \
                     key_xoff = l_key_xoff, \
                     key_yoff = l_key_yoff, logfile = l_logfile, \

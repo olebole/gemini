@@ -1,4 +1,4 @@
-# Copyright(c) 2011-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2011-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gtile (inimages)
 
@@ -308,7 +308,7 @@ begin
             l_rawpath = l_rawpath//"/"
         }
         if (!access(l_rawpath)) {
-            printlog ("ERROR - GTILE: Cannot access rawpath: "//l_rawpath, \
+            printlog ("ERROR - GIREDUCE: Cannot access rawpath: "//l_rawpath, \
                 l_logfile, verbose+)
             goto crash
         }

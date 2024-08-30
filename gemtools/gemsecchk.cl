@@ -1,4 +1,4 @@
-# Copyright(c) 2013-2015 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2013-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gemsecchk (inimage, section)
 
@@ -502,7 +502,7 @@ begin
             printlog ("ERROR - GEMSECCHK: Bad Y range given in \
                 inimage section", l_logfile, verbose+)
             goto crash
-        } else if (secy2 > naxis1) {
+        } else if (secy2 > naxis2) {
             printlog ("ERROR - GEMSECCHK: Y2 position of imgsec is \
                 bigger than length of NAXIS2", l_logfile, verbose+)
             goto crash

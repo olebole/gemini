@@ -1,4 +1,4 @@
-# Copyright(c) 2010-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2010-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # Package script for the f2 package
 #
@@ -6,6 +6,8 @@
 #          Jan  15, 2015 KL     Release v1.13
 #	   Dec   7, 2015 KL	Release v1.13.1
 #          Jul  20, 2017 KL     Release v1.14
+#          Jun   8, 2022 KL     Release v1.15
+#          Apr  22, 2024 KL     Release v1.16
 #
 # Load necessary packages. The niri package loads the gemtools and gnirs
 # packages.

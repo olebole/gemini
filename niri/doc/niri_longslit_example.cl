@@ -182,7 +182,7 @@ nsreduce @sinlist fl_flat- fl_vardq- fl_cut- fl_process_cut+ skyrange=1800
 # now (the non-interactive mode is not yet reliable; debugging is in
 # progress); use "m" to mark stars, "f" to fit, and then "q"
 
-nssdist @rinlist fl_inter+ firstycoord=6. fwidth=16.
+nssdist @rinlist fl_inter+ firstcoord=6. fwidth=16.
 
 
 ####################

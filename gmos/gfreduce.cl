@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gfreduce (inimages)
 
@@ -129,7 +129,7 @@ begin
     # Other local variables
     string  inlist, infile[500], outlist, temp1, temp2
     string  img, outimg, suf, root, maskname, mdfprefix, refroot, gapfile
-    string  ifu_mdf_stub, slit_name, dettype
+    string  ifu_mdf_stub, slit_name, dettype, detector
     int     i, j, slitnum, nbad, nin, nout, nx, nslit, j1, inst, iccd
     bool    useprefix, usenodsh, havegapfile
     struct  sdate
@@ -357,7 +357,15 @@ begin
             iccd = 2
         } else if (dettype == "S10892" || dettype == "S10892-N") {
             # GMOS-N and GMOS-S Hamamatsu CCDs
-            iccd = 3
+            keypar (l_rawpath//infile[1]//"[0]", "DETECTOR", silent+)
+            if (keypar.found) {
+                detector = keypar.value
+                if (detector == "GMOS + Ham-2") { # 2023 CCD swap
+                    iccd = 4
+                } else {
+                    iccd = 3
+                }
+            }
         } else {
             printlog ("ERROR - GFREDUCE: DETTYPE not recognised for "//\
                 img, l_logfile, verbose+)
@@ -402,6 +410,11 @@ begin
         if (iccd == 3) {
             if (inst == 2) {
                 ifu_mdf_stub = ifu_mdf_stub//"_HAM"
+            }
+        }
+        if (iccd == 4) {
+            if (inst == 2) {
+                ifu_mdf_stub = ifu_mdf_stub//"_HAM-2"
             }
         }
 

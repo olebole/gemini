@@ -1,4 +1,4 @@
-# Copyright(c) 2004-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2004-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gnirsexamples (example)
 
@@ -16,6 +16,6 @@ begin
         page("gnirs$doc/gnirs_xd_example.cl")
 
     if (l_example == "IFU")
-        page("gnirs$doc/gnirs_ifu_example.cl")
+        page("gnirs$doc/gnirs_lr_ifu_example.cl")
 
 end

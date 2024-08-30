@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gsflat (inflats,specflat)
 
@@ -855,7 +855,10 @@ begin
                     same grating ID.", l_logfile, verbose+)
                 nbad = nbad+1
             }
-            if (grtilt != grtilt1){
+            #   KL 2020.10.08: grtilt - The new seqexec has a million digits.  
+            #                  The old seqexec has 4, hence the 0.0001 level.
+            #if (grtilt != grtilt1){
+            if (abs(real(grtilt) - real(grtilt1)) > 0.0001) {
                 printlog ("ERROR - GSFLAT: Input images do not all have the \
                     same grating tilt.", l_logfile, verbose+)
                 nbad = nbad+1

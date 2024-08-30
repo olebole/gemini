@@ -1,4 +1,4 @@
-# Copyright(c) 2006-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2006-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # Package script for the nifs package
 #
@@ -14,6 +14,8 @@
 #          Jan  30, 2015 KL     Release v1.13
 #	   Dec   7, 2015 KL	Release v1.13.1
 #          Jul  20, 2017 KL     Release v1.14
+#          Jun   8, 2022 KL     Release v1.15
+#          Apr  22, 2024 KL     Release v1.16
 #
 # Load necessary pacakges - if anything else than loaded by gemini
 # should be necessary

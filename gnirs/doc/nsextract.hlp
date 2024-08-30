@@ -1,4 +1,4 @@
-.help nsextract March2012 gemini.gnirs
+.help nsextract April2024 gemini.gnirs
 .ih
 NAME
 nsextract -- Extract spectra
@@ -111,6 +111,13 @@ Project spectra to 1D if not using APALL?
 .le
 .ls fl_findneg = no
 Extract the negative spectrum and add it to the positive one?
+.le
+.ls fl_corner = yes
+Blank out masked "corner" regions of the input, beyond the slit ends, before
+extraction? These exist in XD and IFU data because each cut-out region is
+tilted (prior to rectification) with respect to the slit spectrum, requiring it
+to be oversized. This option avoids large ranges of bad DQ (and possibly extra
+noise) if an extraction aperture extends beyond the slit ends.
 .le
 .ls bgsample = "*"
 Default background sample region for APALL. For cross-dispersed data, if

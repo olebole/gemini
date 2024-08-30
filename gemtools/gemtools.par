@@ -1,6 +1,6 @@
-# Copyright(c) 2000-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2000-2024 Association of Universities for Research in Astronomy, Inc.
 #
 # Package parameters for the gemtools package
  
 logfile,s,h,"gemtools.log",,,"Logfile for tasks in the gemtools package"
-version,s,h,"20Jul2017",,,"Package version date"
+version,s,h,"22Apr2024",,,"Package version date"

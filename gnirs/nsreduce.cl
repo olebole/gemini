@@ -1,4 +1,4 @@
-# Copyright(c) 2000-2013 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2000-2022 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsreduce (inimages) 
 
@@ -1962,11 +1962,11 @@ begin
             gemhedit (result, "FLATIMAG", l_flatimage, \
                 "Flat field image used", delete-) 
 
-        # No longer meaningful
-        if (dosky || dodark || doflat) {
-            gemhedit (result, l_key_ron, "", "", delete+)
+        # No longer meaningful (kept if only dark-subtracted - CJS)
+        if (dosky || doflat) {
             gemhedit (result, l_key_sat, "", "", delete+)
             gemhedit (result, l_key_nonlinear, "", "", delete+)
+            gemhedit (result, l_key_ron, "", "", delete+)
             gemhedit (result, l_key_gain, "", "", delete+)
             # For some very strange reason, the GAIN keyword magically 
             # re-appears in the output image (as defined by result above) 

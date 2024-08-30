@@ -343,7 +343,7 @@ image_
 			call imgimage(Memc[ip], Memc[cluster], SZ_FNAME)
             
             if  ((strncmp(Memc[ip+1],"[0].",4) == 0) 
-                                    && (strne(Memc[ip], Memc[cluster], SZ_FNAME))) {
+                                    && (strne(Memc[ip], Memc[cluster]))) {
                 call sprintf(tmpstr,SZ_LINE, "FITS kernel sections and other qualifiers\n       are not supported, MEF filenames only.\n       Operand was \"%s\"")
                 call pargstr(Memc[ip])
                 call error(MEERR_NOSECTIONS, tmpstr)
@@ -599,7 +599,8 @@ image_
             if (false) {
                 call printf("\n%s --> %s\n")
                 call pargstr(Memc[ip])
-                call pargstr(IO_OPNAME(ia))
+                #call pargstr(IO_OPNAME(ia))
+                call pargi(IO_OPNAME(ia))
                 call flush(STDOUT)
             }
             

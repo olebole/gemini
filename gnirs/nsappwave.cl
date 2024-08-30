@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2022 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsappwave (inimages) 
 

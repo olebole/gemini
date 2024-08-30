@@ -1,4 +1,4 @@
-# Copyright(c) 2009-2013 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2009-2022 Association of Universities for Research in Astronomy, Inc.
 
 # NSFITCOORDS -- This task takes arc and s-distortion calibration images,
 # which have previously been traced, and fits dispersion and s-distortion
@@ -20,7 +20,7 @@ procedure nsfitcoords (inimages)
 #                            of the old nstransform.
 #          Mar 02, 2009  EH  Use ckinput instead of nfcheck.
 
-char    inimages    {prompt = "Input GNIRS/NIRI spectra"}               # OLDP-1-primary-single-prefix=t
+char    inimages    {prompt = "Input GNIRS/NIRI/F2 spectra"}               # OLDP-1-primary-single-prefix=t
 char    outspectra  {"", prompt = "Output spectra"}                     # OLDP-1-output
 char    outprefix   {"f", prompt = "Prefix for output spectra"}         # OLDP-4
 char    lamptransf  {"", prompt = "Name of arc lamp spectrum used to determine wavelength calibration"} # OLDP-1-input

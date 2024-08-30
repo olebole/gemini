@@ -1,4 +1,4 @@
-# Copyright(c) 2004-2013 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2004-2022 Association of Universities for Research in Astronomy, Inc.
 
 # This code brought to you by acooke, 2 Dec 2003.
 
@@ -90,6 +90,7 @@ begin
     bool    l_debug
     bool    l_force
 
+    char    l_key_instrument = ""
     char    l_key_exptime = ""
     char    l_key_xoff = ""
     char    l_key_yoff = ""
@@ -106,7 +107,7 @@ begin
     bool    intdbg, done, already, first
     char    tmpin, tmpskyin, tmpsel, tmpsky, tmpbpm, tmptime, tmpjoin, tmplist
     char    ref, sky, bpm, sel, ref2, img
-    char    differ, line, badhdr
+    char    differ, line, badhdr, wcs_source
     real    t, deltat, agemin, agemax, prevt
     struct  sdate, sline
 
@@ -143,6 +144,8 @@ begin
     l_force =       force
 
     badhdr = ""
+    junk = fscan (nsheaders.key_instrument, l_key_instrument)
+    if ("" == l_key_instrument) badhdr = badhdr + " key_instrument"
     junk = fscan (  nsheaders.sci_ext, l_sci_ext)
     if ("" == l_sci_ext) badhdr = badhdr + " sci_ext"
     junk = fscan (  nsheaders.var_ext, l_var_ext)
@@ -168,6 +171,7 @@ begin
 
     status = 1
     intdbg = no
+    wcs_source = "phu"
 
     tmpin = mktemp ("tmpin")
     tmpskyin = mktemp ("tmpskyin")
@@ -385,13 +389,19 @@ begin
                 dispaxis = 2
             }
 
+	    # CJS: F2 offsets better than absolute WCS
+	    keypar (ref // "[0]", l_key_instrument, silent+)
+            if (keypar.found)
+                 if (keypar.value == "F2" || keypar.value == "Flam")
+                     wcs_source = "none"
+
             # List candidates
             if (intdbg) print ("grouping")
             gemoffsetlist (infiles = "@" // tmpskyin, reffile = ref, \
                 distance = l_distance, age = l_age, fl_younger = yes, \
                 #direction = (3-dispaxis), \
                 direction = 3, \
-                fl_nearer = no, fl_noref = yes, wcs_source = "phu", \
+                fl_nearer = no, fl_noref = yes, wcs_source = wcs_source, \
                 targetlist = tmpsel, \
                 offsetlist = "dev$null", key_xoff = l_key_xoff, \
                 key_yoff = l_key_yoff, key_date=l_key_date, 

@@ -1,4 +1,4 @@
-# Copyright(c) 2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2022 Association of Universities for Research in Astronomy, Inc.
 
 ###############################################################################
 # Gemini F2 example data reduction script                                     #
@@ -27,6 +27,9 @@
 #                                                                             #
 # Note that this script is designed to be re-run as needed, so each step is   #
 # preceded by a command to delete the files created in that step.             #
+#                                                                             #
+# The F2 Cookbook at http://gemini-iraf-flamingos-2-cookbook.readthedocs.io/  #
+# provides an alternative method for reducing your data in pyRAF              #
 ###############################################################################
 
 # The data files have been separated by filter and exposure time, where
@@ -36,32 +39,28 @@
 # The hselect task can be used to obtain specific keyword values from the
 # headers. Read the help files for these tasks for more information.
 #
-# This example shows how difficult it can be to reduce FLAMINGOS-2 MOS data if
-# the slits are too close together. To prevent these difficulties, the spectra
-# on the array should be separated by at least 2 pixels.
-#
 # Science Dataset:
 #
-# Observation UT date : 2012 Jan 04
-# Data filename prefix: S20120104S
+# Observation UT date : 2019 Aug 09
+# Data filename prefix: S20190809S
 # File numbers:
-#   Darks for the arc            : 394-397 (45s)
+#   Telluric (HD152602)	         : 83-92   (10x80s)
+#   Flats for telluric		 : 93-97   (5x9s)
+#   Arc for telluric		 : 98      (80s)
+#   Arc lamp off (for background): 99      (80s)
+#   Darks for telluric (80s)     : 259-267 (9x80s)
+#   Darks for telluric flats (9s): 250-258 (9x9s)
+#   Object (S5)                  : 114-121 (8x300s)
+#   Flats for object             : 122-125 (4x7s)
+#   Arc for object               : 127     (80s)
+#   Arc lamp off (for background): 128     (80s)
+#   Darks for object (300s)      : 268-276 (9x300s)
 #
-# Observation UT date : 2012 Jan 05
-# Data filename prefix: S20120105S
+# Observation UT date : 2019 Aug 11
+# Data filename prefix: S20190811S
 # File numbers:
-#   GCAL flats shutter open      : 143     (Ks-band, R3K, 2pix-slit, 120s)
-#   Arc                          : 140     (Ks-band, R3K, 2pix-slit, 45s)
-#   Telluric (HIP 31481)         : 136-139 (Ks-band, R3K, 2pix-slit, 120s)
-#
-# Observation UT date : 2012 Jan 06
-# Data filename prefix: S20120106S
-# File numbers:
-#   GCAL flats shutter open      :  26     (Ks-band, R3K, GS2011SQ600-02, 120s)
-#   Darks for the telluric/flats : 202-205 (120s)
-#   Arc                          :  23     (Ks-band, R3K, GS2011SQ600-02, 45s)
-#   Object (47 Tuc)              :  15-22  (Ks-band, R3K, GS2011SQ600-02, 300s)
-#   Darks for the object         : 232-235 (300s)
+#   Darks for objects flats (7s) : 339-345 (7x7s)
+
 
 ###############################################################################
 # STEP 1: Initialize the required packages                                    #
@@ -77,7 +76,6 @@ f2
 #from pyraf.iraf import f2
 
 # Use the default parameters except where specified on command lines below
-print ("\nEXAMPLE: Unlearning tasks")
 unlearn ("gemini")
 unlearn ("f2")
 unlearn ("gnirs")
@@ -90,21 +88,19 @@ unlearn ("gemtools")
 # Define any variables (not required if copying and pasting into an interactive
 # PyRAF session)
 string rawdir, image
-int num
 struct *scanfile
 
 # Define the logfile
 f2.logfile = "f2_mos_example.log"
 
 # To start from scratch, delete the existing logfile
-printf ("EXAMPLE: Deleting %s\n", f2.logfile)
-delete (f2.logfile, verify=no)
+delete (f2.logfile, verify-)
 
 # Define the database directory
 f2.database = "f2_mos_database/"
 
 # To start from scratch, delete the existing database files
-
+#
 # If copying and pasting these commands into an interactive PyRAF session, use
 # something similar to the following example instead of using the uncommented
 # lines below.
@@ -121,7 +117,7 @@ if (access(f2.database)) {
 
 # Define the directory where the raw data is located
 # Don't forget the trailing slash!
-rawdir = "./"
+rawdir = "raw/"
 printf ("EXAMPLE: Raw data is located in %s\n", rawdir)
 
 # Load the header keywords for F2
@@ -134,25 +130,34 @@ set stdimage=imt2048
 # STEP 3: Create the reduction lists                                          #
 ###############################################################################
 
-delete ("flatobj.lis,flattel.lis,flatdark.lis,arcobj.lis,arctel.lis,\
-arcdark.lis,obj.lis,objdark.lis,tel.lis,teldark.lis,all.lis", verify=no)
+delete ("*.lis", verify-)
 
 # The user should edit the parameter values in the gemlist calls below to match
-# their own dataset.
-print ("EXAMPLE: Creating the reduction lists")
-gemlist "S20120106S" "26"      > "flatobj.lis"
-gemlist "S20120105S" "143"     > "flattel.lis"
-gemlist "S20120106S" "202-205" > "flatdark.lis"
-gemlist "S20120106S" "23"      > "arcobj.lis"
-gemlist "S20120105S" "140"     > "arctel.lis"
-gemlist "S20120104S" "394-397" > "arcdark.lis"
-gemlist "S20120106S" "15-22"   > "obj.lis"
-gemlist "S20120106S" "232-235" > "objdark.lis"
-gemlist "S20120105S" "136-139" > "tel.lis"
-gemlist "S20120104S" "400-403" > "teldark.lis"
+# their own dataset
+gemlist ("S20190809S", "268-276", > "obj_dark.lis")
+gemlist ("S20190809S", "122-125", > "obj_flat.lis")
+gemlist ("S20190811S", "339-345", > "obj_flat_dark.lis")
+gemlist ("S20190809S", "83-92", > "tel.lis")
+gemlist ("S20190809S", "93-97", > "tel_flat.lis")
+gemlist ("S20190809S", "250-258", > "tel_flat_dark.lis")
+gemlist ("S20190809S", "259-267", > "tel_dark.lis")
+gemlist ("S20190809S", "114-121", > "obj.lis")
 
-concat ("flatobj.lis,flattel.lis,flatdark.lis,arcobj.lis,arctel.lis,\
-arcdark.lis,obj.lis,objdark.lis,tel.lis,teldark.lis", "all.lis")
+# We need to isolate the on-source exposures (see Step 16)
+print ("S20190809S0114.fits", > "target.lis")
+print ("S20190809S0117.fits", >> "target.lis")
+print ("S20190809S0118.fits", >> "target.lis")
+print ("S20190809S0121.fits", >> "target.lis")
+
+concat ("obj_flat.lis,obj_flat_dark.lis,obj_dark.lis,tel_flat.lis,tel_dark.lis,tel_flat_dark.lis,tel.lis", "calib.lis")
+# And the telluric arc and thermal "dark"
+print ("S20190809S0098.fits", >> "calib.lis")
+print ("S20190809S0099.fits", >> "calib.lis")
+# And the MOS arc and thermal "dark"
+print ("S20190809S0127.fits", >> "calib.lis")
+print ("S20190809S0128.fits", >> "calib.lis")
+
+concat ("calib.lis,obj.lis", "all.lis")
 
 ###############################################################################
 # STEP 4: Visually inspect the data                                           #
@@ -192,275 +197,154 @@ scanfile = ""
 # quality (DQ) planes, correct for non-linearity (not yet implemented) and flag
 # saturated and non-linear pixels in the DQ plane.
 
-imdelete ("f@all.lis", verify=no)
-f2prepare ("@all.lis", rawpath=rawdir, fl_vardq=yes, fl_correct=yes, \
-    fl_saturated=yes, fl_nonlinear=yes)
+imdelete ("f@all.lis", verify-)
+f2prepare ("@all.lis", rawpath=rawdir, fl_vardq+, fl_correct+, \
+    fl_saturated+, fl_nonlinear+, mdfdir=rawdir)
 
 ###############################################################################
 # STEP 6: Create the necessary dark images                                    #
 ###############################################################################
 
-delete ("fflatdark.lis", verify=no)
-imdelete ("flatdark.fits", verify=no)
-sections "f@flatdark.lis" > "fflatdark.lis"
-gemcombine ("@fflatdark.lis", "flatdark.fits", combine="average", \
-    fl_vardq=yes, logfile=f2.logfile)
-
-delete ("farcdark.lis", verify=no)
-imdelete ("arcdark.fits", verify=no)
-sections "f@arcdark.lis" > "farcdark.lis"
-gemcombine ("@farcdark.lis", "arcdark.fits", combine="average", fl_vardq=yes, \
-    logfile=f2.logfile)
-
-delete ("fobjdark.lis", verify=no)
-imdelete ("objdark.fits", verify=no)
-sections "f@objdark.lis" > "fobjdark.lis"
-gemcombine ("@fobjdark.lis", "objdark.fits", combine="average", fl_vardq=yes, \
-    logfile=f2.logfile)
-
-delete ("fteldark.lis", verify=no)
-imdelete ("teldark.fits", verify=no)
-sections "f@teldark.lis" > "fteldark.lis"
-gemcombine ("@fteldark.lis", "teldark.fits", combine="average", fl_vardq=yes, \
-    logfile=f2.logfile)
+imdelete ("*dark.fits", verify-)
+gemcombine ("f//@obj_dark.lis", "obj_dark.fits", combine="average", \
+           fl_vardq+, logfile=f2.logfile)
+gemcombine ("f//@obj_flat_dark.lis", "objflat_dark.fits", combine="average", \
+	   fl_vardq+, logfile=f2.logfile)
+gemcombine ("f//@tel_dark.lis", "tel_dark.fits", combine="average", \
+           fl_vardq+, logfile=f2.logfile)
+gemcombine ("f//@tel_flat_dark.lis", "telflat_dark.fits", combine="average", \
+	   fl_vardq+, logfile=f2.logfile)
 
 ###############################################################################
-# STEP 7: Trace the slit edges using the flat field                           #
+# STEP 7: Create the normalised flat field and BPM for the telluric data      #
 ###############################################################################
 
-# Subtract the dark from the flat images prior to cutting.
+imdelete ("df@tel_flat.lis", verify-)
+nsreduce ("f//@tel_flat.lis", outprefix="d", fl_cut+, fl_process_cut-, \
+	 fl_dark+, darkimage="telflat_dark.fits", fl_sky-, fl_flat-)
 
-imdelete ("df@flatobj.lis", verify=no)
-
-# If copying and pasting these commands into an interactive PyRAF session, use
-# something similar to the following example instead of using the uncommented
-# lines below.
-#
-#     >>> file = open("flatobj.lis", "r")
-#     >>> for line in file:
-#     ...    image = line.strip()
-#     ...    iraf.gemarith ("f" + image, "-", "flatdark.fits", "df" + image, \
-#                fl_vardq=yes, logfile=f2.logfile)
-#     ...
-#     >>> file.close()
-
-scanfile = "flatobj.lis"
-while (fscan(scanfile, image) != EOF) {
-    gemarith ("f"//image, "-", "flatdark.fits", "df"//image, fl_vardq=yes, \
-        logfile=f2.logfile)
-}
-scanfile = ""
-
-# Combine the flat files (if there is more than one flat file). This combined
-# flat will be used to trace the edges of the slits in f2cut.
-
-imdelete ("combflat.fits", verify=no)
-delete ("dfflatobj.lis", verify=no)
-sections "df@flatobj.lis//.fits" > "dfflatobj.lis"
-
-# If copying and pasting these commands into an interactive PyRAF session, use
-# something similar to the following example instead of using the uncommented
-# lines below.
-#
-#     >>> count = 0
-#     >>> file = open("flatobj.lis", "r")
-#     >>> for line in file:
-#     ...     count += 1
-#     ...
-#     >>> if count == 1:
-#     ...    iraf.copy ("@dfflatobj.lis", "combflat.fits")
-#     ... else:
-#     ...    iraf.gemcombine ("@dfflatobj.lis", "combflat.fits", fl_vardq=yes)
-#     ...
-#     >>> file.close()
-
-count ("flatobj.lis") | scan (num)
-if (num == 1) {
-    copy ("@dfflatobj.lis", "combflat.fits")
-} else {
-    gemcombine ("@dfflatobj.lis", "combflat.fits", fl_vardq=yes)
-}
-
-# First cut the combined flat so that it can be used as a reference image.
-# Since some of the slits in the flat are very close together, 2 of the slits
-# are completed ignored, since no slit edges are found in the gradient image
-# that can be associated to those slits in the MDF. In addition, only one slit
-# edge is associated to 9 of the slits in the MDF (EXTVER = 14, 16, 17, 19, 28,
-# 29, 30, 34 and 35). These 9 slits will have poor / no s-distortion
-# corrections and so the final spectra will most likely be unusable.
-
-imdelete ("cutcombflat.fits,slits.fits", verify=no)
-f2cut ("combflat.fits", outimages="cutcombflat.fits", \
-    gradimage="combflat.fits", edgediff=3.5)
-
-imdelete ("cdf@flatobj.lis", verify=no)
-f2cut ("df@flatobj.lis", refimage="cutcombflat.fits")
-
-f2display ("cutcombflat.fits", 1)
+imdelete ("telflat.fits,tel_bpm.pl", verify-)
+nsflat ("df//@tel_flat.lis", flatfile="telflat.fits", order=-1, \
+       thr_flo=0.1, thr_fup=3.0, bpmfile="tel_bpm.pl")
 
 ###############################################################################
-# STEP 8: Create the normalised flat field and BPM for the telluric data      #
+# STEP 8: Reduce the arc for the telluric data and determine the wavelength   #
+#         solution                                                            #
 ###############################################################################
 
-# Subtract the dark from the flat images prior to cutting.
+# In this example, a single exposure with the arc lamp off has been taken
+# for subtraction from the arc, in order to remove the thermal emission.
 
-imdelete ("df@flattel.lis", verify=no)
-
-# If copying and pasting these commands into an interactive PyRAF session, use
-# something similar to the following example instead of using the uncommented
-# lines below.
-#
-#     >>> file = open("flattel.lis", "r")
-#     >>> for line in file:
-#     ...    image = line.strip()
-#     ...    iraf.gemarith ("f" + image, "-", "flatdark.fits", "df" + image, \
-#                fl_vardq=yes, logfile=f2.logfile)
-#     ...
-#     >>> file.close()
-
-scanfile = "flattel.lis"
-while (fscan(scanfile, image) != EOF) {
-    gemarith ("f"//image, "-", "flatdark.fits", "df"//image, fl_vardq=yes, \
-        logfile=f2.logfile)
-}
-scanfile = ""
-
-imdelete ("cdf@flattel.lis", verify=no)
-f2cut ("df@flattel.lis")
-
-# Construct the normalised flat field. The flats are derived from images taken 
-# with the calibration unit (GCAL) shutter open ("lamps-on"). It is recommended
-# to run nsflat interactively.
-
-imdelete ("flattel.fits,f2_ls_bpm.pl", verify=no)
-nsflat ("cdf@flattel.lis", flatfile="flattel.fits", bpmfile="f2_ls_bpm.pl", \
-    thr_flo=0.35, thr_fup=3.0, fl_inter=yes, order=18)
-
-###############################################################################
-# STEP 9: Create the normalised flat field and BPM for the science data       #
-###############################################################################
-
-# Construct the normalised flat field. The flats are derived from images taken 
-# with the calibration unit (GCAL) shutter open ("lamps-on"). It is recommended
-# to run nsflat interactively. The response should look similar for all slits
-# (and similar to the telluric flat, since they are taken with the same filter
-# / grism combination). However, for this data set, the response (and fit)
-# looks particularly bad for EXTVER = 28, 29 and 31. However, this is to be
-# expected, since f2cut had difficulty cutting these slits. 
-
-imdelete ("flatobj.fits,f2_mos_bpm.pl", verify=no)
-nsflat ("cdf@flatobj.lis", flatfile="flatobj.fits", bpmfile="f2_mos_bpm.pl", \
-    thr_flo=0.35, thr_fup=3.0, fl_inter=yes, order=18)
-
-f2display ("flatobj.fits", 1)
-
-###############################################################################
-# STEP 10: Reduce the arc for the telluric data and determine the wavelength  #
-#          solution                                                           #
-###############################################################################
-
-# The quality of the fit of the wavelength solution is often improved when the
-# arcs are flat fielded. However, for this dataset, flat fielding is not
-# required; when the arc is flat fielded, no lines are rejected from the fit
-# and the rms = 0.2784 Angstroms, but when the arc is not flat fielded, no
-# lines are rejected and the rms = 0.2728 Angstroms.
-
-# Subtract the dark from the arc images prior to cutting and flat dividing.
-
-imdelete ("df@arctel.lis", verify=no)
-nsreduce ("f@arctel.lis", outprefix="d", fl_cut=no, fl_process_cut=no, \
-    fl_dark=yes, darkimage="arcdark.fits", fl_sky=no, fl_flat=no)
-
-# Cut the arc images and divide by the normalised flat field image.
-
-imdelete ("rdf@arctel.lis", verify=no)
-nsreduce ("df@arctel.lis", fl_cut=yes, fl_dark=no, fl_sky=no, fl_flat=no)
-
-# Combine the arc files (if there is more than one arc file)
-
-imdelete ("arctel.fits", verify=no)
-delete ("rdfarctel.lis", verify=no)
-sections "rdf@arctel.lis//.fits" > "rdfarctel.lis"
-
-# If copying and pasting these commands into an interactive PyRAF session, use
-# something similar to the following example instead of using the uncommented
-# lines below.
-#
-#     >>> count = 0
-#     >>> file = open("arctel.lis", "r")
-#     >>> for line in file:
-#     ...     count += 1
-#     ...
-#     >>> if count == 1:
-#     ...    iraf.copy ("@rdfarctel.lis", "arctel.fits")
-#     ... else:
-#     ...    iraf.gemcombine ("@rdfarctel.lis", "arctel.fits", fl_vardq=yes)
-#     ...
-#     >>> file.close()
-
-count ("arctel.lis") | scan (num)
-if (num == 1) {
-    copy ("@rdfarctel.lis", "arctel.fits")
-} else {
-    gemcombine ("@rdfarctel.lis", "arctel.fits", fl_vardq=yes)
-}
+imdelete ("*tel_arc.fits", verify-)
+gemarith ("fS20190809S0098.fits", "-", "fS20190809S0099.fits", "tel_arc.fits", \
+	 fl_vardq+, logfile=f2.logfile)
+nsreduce ("tel_arc.fits", fl_cut+, fl_flat-, fl_dark-, fl_sky-)
 
 # Now determine the wavelength solution. It is recommended to run nswavelength
 # interactively. The default settings work well for most filter / grism
 # combinations. However, for Y band data, the following additional parameters
 # should be set: threshold=50, nfound=3, nsum=1.
 
-imdelete ("warctel.fits", verify=no)
-nswavelength ("arctel.fits", fl_inter=yes)
+nswavelength ("rtel_arc.fits", nsum=10, threshold=2000, step=5, order=3)
 
 ###############################################################################
-# STEP 11: Reduce the arc for the science data and determine the wavelength   #
-#          solution                                                           #
+# STEP 9: Reduce the telluric data                                            #
 ###############################################################################
 
-# The quality of the fit of the wavelength solution is improved when the arcs 
-# are flat fielded. 
+# Subtract the dark from the telluric images prior to cutting and flat
+# dividing.
 
-# Subtract the dark from the arc images prior to cutting and flat dividing.
+imdelete ("df@tel.lis", verify-)
+nsreduce ("f//@tel.lis", outprefix="d", fl_cut-, fl_process_cut-, fl_dark+, \
+	 darkimage="tel_dark.fits", fl_sky-, fl_flat-)
 
-imdelete ("df@arcobj.lis", verify=no)
-nsreduce ("f@arcobj.lis", outprefix="d", fl_cut=no, fl_process_cut=no, \
-    fl_dark=yes, darkimage="arcdark.fits", fl_sky=no, fl_flat=no)
+# Spectra of the telluric were taken at 6 positions along the slit.
+# Because the spectral resolution changes with position, better results
+# could be obtained by performing the telluric correction with the telluric
+# spectrum closest in slit position. In such a case you would need to
+# create lists of exposures (and suitable offset exposures) for each
+# position, and perhaps set the nsreduce.skyrange parameter to ensure that
+# the sky frames are found. However, for most science applications,
+# a single telluric correction is sufficient, and that is how we proceed here.
 
-# Cut the arc images and divide by the normalised flat field image.
+imdelete ("rdf@tel.lis", verify-)
+nsreduce ("df//@tel.lis", fl_cut+, fl_dark-, fl_sky+, fl_flat+, \
+         flatimage="telflat.fits")
 
-imdelete ("rdf@arcobj.lis", verify=no)
-nsreduce ("df@arcobj.lis", fl_cut=yes, refimage="cutcombflat.fits", \
-    fl_dark=no, fl_sky=no, fl_flat=yes, flatimage="flatobj.fits")
+###############################################################################
+# STEP 10: Combine the telluric data                                          #
+###############################################################################
 
-# Combine the arc files (if there is more than one arc file)
+imdelete ("tel.fits", verify-)
+nscombine ("rdf//@tel.lis", output="tel.fits", bpm="tel_bpm.pl", \
+          fl_shiftint-, fl_cross+)
 
-imdelete ("arcobj.fits", verify=no)
-delete ("rdfarcobj.lis", verify=no)
-sections "rdf@arcobj.lis//.fits" > "rdfarcobj.lis"
+display ("tel.fits[SCI,1]", 1)
 
-# If copying and pasting these commands into an interactive PyRAF session, use
-# something similar to the following example instead of using the uncommented
-# lines below.
-#
-#     >>> count = 0
-#     >>> file = open("arcobj.lis", "r")
-#     >>> for line in file:
-#     ...     count += 1
-#     ...
-#     >>> if count == 1:
-#     ...    iraf.copy ("@rdfarcobj.lis", "arcobj.fits")
-#     ... else:
-#     ...    iraf.gemcombine ("@rdfarcobj.lis", "arcobj.fits", fl_vardq=yes)
-#     ...
-#     >>> file.close()
+###############################################################################
+# STEP 11: Wavelength calibrate the telluric data                             #
+###############################################################################
 
-count ("arcobj.lis") | scan (num)
-if (num == 1) {
-    copy ("@rdfarcobj.lis", "arcobj.fits")
-} else {
-    gemcombine ("@rdfarcobj.lis", "arcobj.fits", fl_vardq=yes)
-}
+# The nsfitcoords task is used to determine the combined solution (consisting of
+# the wavelength solution) to be applied to the data. The nstransform task is
+# used to apply this combined solution. nsfitcoords is best run interactively.
+
+imdelete ("ftel.fits", verify-)
+nsfitcoords ("tel.fits", lamptrans="wrtel_arc.fits")
+
+imdelete ("tftel.fits", verify-)
+nstransform ("ftel.fits")
+
+display ("tftel.fits[SCI,1]", 2)
+
+###############################################################################
+# STEP 12: Extract the telluric spectrum                                      #
+###############################################################################
+
+imdelete ("xtftel.fits", verify-)
+nsextract ("tftel.fits", fl_apall+, fl_findneg-, fl_trace+)
+
+splot ("xtftel.fits[SCI,1]")
+
+###############################################################################
+# We now return to the science frames. The steps are broadly similar to those #
+# used for the telluric standard.                                             #
+###############################################################################
+# STEP 13: Trace the MOS slit edges using the flat field                      #
+###############################################################################
+
+# Subtract the dark from the flat images prior to cutting.
+
+imdelete ("df@obj_flat.lis", verify-)
+nsreduce ("f//@obj_flat.lis", outprefix="d", fl_cut-, fl_process_cut-, \
+	 fl_dark+, darkimage="objflat_dark.fits", fl_sky-, fl_flat-)
+
+# We need to stack the flats to get the best trace of the slit edges
+imdelete ("stack.fits", verify-)
+gemcombine ("df//@obj_flat.lis", "stack.fits", combine="average", fl_vardq+, \
+           logfile=f2.logfile)
+f2cut ("stack.fits", outimages="cut_flat.fits", gradimage="stack.fits",
+      outslitim="slits.fits")
+
+# Check the cut regions look good
+
+f2display("cut_flat.fits", 1)
+
+###############################################################################
+# STEP 14: Create the normalised flat field and BPM for the science data      #
+###############################################################################
+
+# We first cut the individual flat field frames using the stack as reference.
+
+imdelete ("cdf@obj_flat.lis", verify-)
+f2cut ("df//@obj_flat.lis", gradimage="", refimage="cut_flat.fits")
+
+# The response should look similar for all slits (and similar to the telluric
+# flat, since they are taken with the same filter/grism combination).
+
+nsflat ("cdf//@obj_flat.lis", flatfile="objflat.fits", order=-1, \
+       thr_flo=0.1, thr_fup=3.0, bpmfile="mos_bpm.pl")
+f2display("objflat.fits", 1)
 
 # Determine the s-distortion correction. When running nssdist interactively, a
 # window will pop up showing two peaks that correspond to slit edges found in
@@ -473,180 +357,123 @@ if (num == 1) {
 # well (they should be within ~1 pixel) and press return. Repeat for the second
 # peak. Press q to move to the next extension.
 
-# For this data set, for extensions with EXTVER = 14, 16, 17, 19, 28, 29, 30,
-# 34 and 35, only one peak should be visible in the plot. The f2cut task prints
-# to screen whether the left slit edge or the right slit edge was used.
+# For data with well separated slits like this one, it is not necessary to run
+# nssdist interactively and the following call works well
 
-# For data with well separated slits, it is not necessary to run nssdist
-# interactively and the following call works well
-#nssdist ("slits.fits", nsum=5, fwidth=4.0, cradius=5.0, minsep=2.0)
+nssdist ("slits.fits", nsum=2, fwidth=4, cradius=5, minsep=2)
 
-# However, since f2cut had difficulty detecting slit edges in this troublesome
-# data set, the following call works better. Running interactively and pressing
-# e on the plot to automatically mark the peaks, only one peak is marked for
-# slits with EXTVER = 9, 11, 14 (use m to mark right peak), 16 (right peak
-# correctly marked), 17 (delete left peak), 19 (delete left peak), 20 is
-# skipped, 22 is incorrectly marked, 24, 25, 28, 29, 30, 31, 32 (use m to mark
-# first right peak), 33 is skipped, 34, 35, 36 is skipped.
+###############################################################################
+# STEP 15: Reduce the arc for the science data and determine the wavelength   #
+#          solution                                                           #
+###############################################################################
 
-nssdist ("slits.fits", fl_inter=yes, nsum=2, fwidth=4.0, cradius=5.0, \
-    minsep=2.0)
+# The quality of the fit of the wavelength solution is improved when the arcs 
+# are flat fielded. 
+
+# Subtract the dark from the arc images prior to cutting and flat dividing.
+
+imdelete ("arc.fits", verify-)
+gemarith ("fS20190809S0127.fits", "-", "fS20190809S0128.fits", "arc.fits", \
+	 fl_vardq+, logfile=f2.logfile)
+
+# Cut the arc images. The quality of the wavelength fit may be improved by
+# flatfielding, so the call to "nsreduce" could be changed to "fl_flat+"
+# and flatimage="cut_flat.fits" being specified
+
+imdelete ("rarc.fits", verify-)
+nsreduce ("arc.fits", fl_cut+, refimage="cut_flat.fits", fl_flat-, \
+	 fl_dark-, fl_sky-) 
 
 # Apply the s-distortion correction to the arc
 
-imdelete ("farcobj.fits", verify=no)
-nsfitcoords ("arcobj.fits", sdisttransf="slits.fits")
+imdelete ("frarc.fits", verify-)
+nsfitcoords ("rarc.fits", sdisttransf="slits.fits")
 
-imdelete ("tfarcobj.fits", verify=no)
-nstransform ("farcobj.fits")
+imdelete ("tfrarc.fits", verify-)
+nstransform ("frarc.fits")
 
-f2display ("tfarcobj.fits", 1)
+# Now determine the wavelength solution. It is *strongly* recommended to run
+# nswavelength interactively, as there will almost certainly be a small number
+# of slits which require user input.
 
-# Now determine the wavelength solution. It is recommended to run nswavelength
-# interactively. The default settings work well for most filter / grism
-# combinations. However, for Y band data, the following additional parameters
-# should be set: threshold=50, nfound=3, nsum=1.
-
-# For this data set, the lines were not automatically identified for only two
-# extensions (EXTVER = 22, 28), which is expected since the s-distortion
-# solutions determined for these extensions are poor.
-
-imdelete ("wtfarcobj.fits", verify=no)
-nswavelength ("tfarcobj.fits", sdist="slits.fits", fl_inter=yes, step=2, \
-    threshold=350)
+imdelete ("wtfrarc.fits", verify-)
+nswavelength("tfrarc.fits", nsum=10, threshold=1000, step=5, \
+             order=3, sdist="slits.fits")
 
 ###############################################################################
-# STEP 12: Reduce the telluric data                                           #
-###############################################################################
-
-# Subtract the dark from the telluric images prior to cutting and flat
-# dividing.
-
-imdelete ("df@tel.lis", verify=no)
-nsreduce ("f@tel.lis", outprefix="d", fl_cut=no, fl_process_cut=no, \
-    fl_dark=yes, darkimage="teldark.fits", fl_sky=no, fl_flat=no)
-
-imdelete ("rdf@tel.lis", verify=no)
-nsreduce ("df@tel.lis", fl_cut=yes, fl_dark=no, fl_sky=yes, fl_flat=yes, \
-    flatimage="flattel.fits")
-
-###############################################################################
-# STEP 13: Combine the telluric data                                          #
-###############################################################################
-
-imdelete ("tel_comb.fits", verify=no)
-nscombine ("rdf@tel.lis", output="tel_comb.fits", fl_shiftint=no, fl_cross=yes)
-
-display ("tel_comb.fits[SCI,1]", 1)
-
-###############################################################################
-# STEP 14: Wavelength calibrate the telluric data                             #
-###############################################################################
-
-# The nsfitcoords task is used to determine the final solution (consisting of
-# the wavelength solution) to be applied to the data. The nstransform task is
-# used to apply this final solution. nsfitcoords is best run interactively.
-
-# IMPORTANT: be sure to apply the same solution for the telluric and the
-#            science data. 
-
-imdelete ("ftel_comb.fits", verify=no)
-nsfitcoords ("tel_comb.fits", lamptransf="warctel.fits")
-
-imdelete ("tftel_comb.fits", verify=no)
-nstransform ("ftel_comb.fits")
-
-display ("tftel_comb.fits[SCI,1]", 2)
-
-###############################################################################
-# STEP 15: Extract the telluric spectrum                                      #
-###############################################################################
-
-imdelete ("xtftel_comb.fits", verify=no)
-nsextract ("tftel_comb.fits", fl_apall=yes, fl_findneg=no, fl_inter=no, \
-    fl_trace=yes)
-
-splot ("xtftel_comb.fits[SCI,1]")
-
-###############################################################################
-# STEP 16: Reduce the science data                                            #
+# STEP 16: Reduce and combine the science data                                #
 ###############################################################################
 
 # Subtract the dark from the science images prior to cutting and flat dividing.
 
-imdelete ("df@obj.lis", verify=no)
-nsreduce ("f@obj.lis", outprefix="d", fl_cut=no, fl_process_cut=no, \
-    fl_dark=yes, darkimage="objdark.fits", fl_sky=no, fl_flat=no)
+imdelete ("df@obj.lis", verify-)
+nsreduce ("f//@obj.lis", outprefix="d", fl_cut-, fl_process_cut-, \
+    fl_dark+, darkimage="obj_dark.fits", fl_sky-, fl_flat-)
 
-imdelete ("rdf@obj.lis", verify=no)
-nsreduce ("df@obj.lis", fl_cut=yes, refimage="cutcombflat.fits", fl_dark=no, \
-    fl_sky=yes, fl_flat=yes, flatimage="flatobj.fits")
+# We reduce *all* the frames, but only send the on-source frames to nscombine.
 
-###############################################################################
-# STEP 17: Combine the science data                                           #
-###############################################################################
+imdelete ("rdf@obj.lis", verify-)
+nsreduce ("df//@obj.lis", fl_cut+, refimage="cut_flat.fits",
+         fl_dark-, fl_flat+, flatimage="objflat.fits", fl_sky+)
 
-imdelete ("obj_comb.fits", verify=no)
-nscombine ("rdf@obj.lis", output="obj_comb.fits", fl_shiftint=no, \
-    fl_cross=yes, rejtype="minmax")
+imdelete ("obj.fits", verify-)
+nscombine ("rdf@target.lis", output="obj.fits", fl_shiftint-, \
+    fl_cross-, rejtype="minmax", bpm="mos_bpm.pl")
 
-f2display ("obj_comb.fits", 1)
+f2display ("obj.fits", 1)
 
 ###############################################################################
-# STEP 18: Wavelength calibrate the science data                              #
+# STEP 17: Wavelength calibrate the science data                              #
 ###############################################################################
 
-# The nsfitcoords task is used to determine the final solution (consisting of
+# The nsfitcoords task is used to determine the combined solution (consisting of
 # the wavelength solution and the spatial distortion solution) to be applied to
-# the data. The nstransform task is used to apply this final solution.
+# the data. The nstransform task is used to apply this combined solution.
 # nsfitcoords is best run interactively.
 
-# IMPORTANT: be sure to apply the same solution for the telluric and the
-#            science data. 
+imdelete ("fobj.fits", verify-)
+nsfitcoords ("obj.fits", lamptransf="wtfrarc.fits", \
+            sdisttransf="slits.fits")
 
-imdelete ("fobj_comb.fits", verify=no)
-nsfitcoords ("obj_comb.fits", lamptransf="wtfarcobj.fits", \
-    sdisttransf="slits.fits")
+# The extracted telluric spectrum must be specified as a reference so that
+# the transformed slit spectra all have the same wavelength scale.
 
-imdelete ("tfobj_comb.fits", verify=no)
-nstransform ("fobj_comb.fits")
+imdelete ("tfobj.fits", verify-)
+nstransform ("fobj.fits", reference="xtftel.fits")
 
-f2display ("tfobj_comb.fits", 2)
+f2display ("tfobj.fits", 2)
 
 ###############################################################################
-# STEP 19: Extract the science spectrum                                       #
+# STEP 18: Extract the science spectrum                                       #
 ###############################################################################
 
 # When extracting MOS data, nsextract is best run interactively.
-imdelete ("xtfobj_comb.fits", verify=no)
-nsextract ("tfobj_comb.fits", nsum=2, fl_apall=yes, fl_findneg=no, \
-    fl_inter=yes, fl_trace=yes, tr_nsum=2, tr_step=2)
+imdelete ("xtfobj.fits", verify-)
+nsextract ("tfobj.fits", nsum=10, fl_apall+, fl_findneg-, \
+          fl_trace+, tr_nsum=10, tr_step=10)
 
-splot ("xtfobj_comb.fits[SCI,1]")
+splot ("xtfobj.fits[SCI,16]")
 
 ###############################################################################
-# STEP 20: Apply the telluric correction to the science spectrum              #
+# STEP 19: Apply the telluric correction to the science spectrum              #
 ###############################################################################
 
 # Note that this telluric has not been corrected to remove intrinsic stellar
 # features; this will leave false emission features in the final spectrum.
+# 
+# Slit number 16 has very high S/N, so we use this to determine the shift
+# and scaling for the telluric correction
 
-imdelete ("axtfobj_comb.fits", verify=no)
-nstelluric ("xtfobj_comb.fits", "xtftel_comb", fitorder=15, threshold=0.01, \
-    fl_inter=yes)
+imdelete ("axtfobj.fits", verify-)
+nstelluric ("xtfobj.fits", "xtftel.fits", ifuextn=16, threshold=0.01)
 
-splot ("axtfobj_comb.fits[SCI,1]", ymin=-50, ymax=100)
-specplot ("xtfobj_comb.fits[sci,1],axtfobj_comb.fits[sci,1],\
-    xtftel_comb.fits[sci,1]", fraction=0.015, yscale=yes, ymin=-100, ymax=600)
+splot ("axtfobj.fits[SCI,16]")
 
 ###############################################################################
-# STEP 21: Tidy up                                                            #
+# STEP 20: Tidy up                                                            #
 ###############################################################################
 
-delete ("flatobj.lis,flattel.lis,flatdark.lis,fflatdark.lis,dfflatobj.lis,\
-arcobj.lis,arctel.lis,arcdark.lis,farcdark.lis,rdfarcobj.lis,rdfarctel.lis,\
-obj.lis,objdark.lis,fobjdark.lis,tel.lis,teldark.lis,fteldark.lis,all.lis", \
-    verify=no)
+delete ("*.lis", ver-)
 
 ###############################################################################
 # Finished!                                                                   #

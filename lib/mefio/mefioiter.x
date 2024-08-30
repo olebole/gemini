@@ -185,7 +185,7 @@ pointer megetep()
 pointer paryget()
 int iget()
 bool streq()
-int strcmp()
+#int strcmp()
 
 bool ldebug
 
@@ -304,7 +304,7 @@ pointer enam
 # --- proc definitions ---
 pointer paryget()
 int iget()
-bool streq()
+#bool streq()
 bool ldebug
 bool encmp()
 
@@ -403,13 +403,12 @@ end
 int procedure mehct(mep)
 pointer mep
 # -- locals
-int extver,ind
+int extver
 pointer exp
-pointer imp2
 int ftype, tftype
 int imgeti()
 pointer megbnv()
-pointer memap(), immap(), imunmap()
+#pointer immap(), imunmap()
 
 begin
 #3    imp = immap("svqa.fits[SCI,1]", READ_WRITE, NULL)

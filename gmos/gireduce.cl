@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gireduce (inimages)
 
@@ -1487,7 +1487,7 @@ next_overscan_image:
                     tmptrim = mktemp ("tmptrim")
                     imcopy (output[ii]//"["//l_sci_ext//","//jj//"]"//\
                         l_datasec, tmptrim, verbose-)
-                    #sleep(1)   # MJF
+                    #sleep(1)
                     imcopy (tmptrim, \
                         output[ii]//"["//l_sci_ext//","//jj//",overwrite]", \
                         verbose-)

@@ -40,9 +40,9 @@ begin
     ep = 0
     imp = 0
     if (ldebug) {
-        call printf("planning to make %s = %f\n")
+        call printf("planning to make %s = %d\n")
         call pargstr(keyword)
-        call pargd(value)
+        call pargs(value)
         call flush(STDOUT)
 	}
 	if (ext == 0){
@@ -110,9 +110,9 @@ begin
     ep = 0
     imp = 0
     if (ldebug) {
-        call printf("planning to make %s = %f\n")
+        call printf("planning to make %s = %d\n")
         call pargstr(keyword)
-        call pargd(value)
+        call pargi(value)
         call flush(STDOUT)
 	}
 	if (ext == 0){
@@ -180,9 +180,9 @@ begin
     ep = 0
     imp = 0
     if (ldebug) {
-        call printf("planning to make %s = %f\n")
+        call printf("planning to make %s = %d\n")
         call pargstr(keyword)
-        call pargd(value)
+        call pargl(value)
         call flush(STDOUT)
 	}
 	if (ext == 0){
@@ -252,7 +252,7 @@ begin
     if (ldebug) {
         call printf("planning to make %s = %f\n")
         call pargstr(keyword)
-        call pargd(value)
+        call pargr(value)
         call flush(STDOUT)
 	}
 	if (ext == 0){
@@ -287,7 +287,7 @@ begin
 	call imaddr(imp, keyword, value)
     
     if (ldebug) {
-        call printf("%s = %d\n")
+        call printf("%s = %f\n")
         call pargstr(keyword)
         call pargr(value)
         call flush(STDOUT)
@@ -357,7 +357,7 @@ begin
 	call imaddd(imp, keyword, value)
     
     if (ldebug) {
-        call printf("%s = %d\n")
+        call printf("%s = %f\n")
         call pargstr(keyword)
         call pargd(value)
         call flush(STDOUT)
@@ -825,7 +825,6 @@ bool ldebug
 pointer ep
 pointer imp #image pointer
 pointer megetep()
-int imaccf()
 pointer megphu() # get PHU
 errchk imgeti()
 

@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2015 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc.
 # Copyright(c) 2009      James E.H. Turner
 
 include <gemini.h>
@@ -21,11 +21,13 @@ procedure t_gfcube()
 #             Sep 17, 2013  JT  (bitmask controls use of input data quality)
 #             Mar 28, 2014  JT  (propagate variance & output flux/arcsec^2)
 #             Apr 25, 2014  JT  (conserve variance overall, not in 1 pix)
+#             Mar 14, 2019  JT  (propagate unmasked DQ bits from the input &
+#                                use DQ=16 for pixels outside the input range)
 # ----
 
 char  inimage[SZ_FNAME], outimage[SZ_FNAME], outprefix[SZ_FNAME]#, field[2]
 char  logfile[SZ_FNAME]
-real  ssample
+real  ssample, dqthresh
 int   bitmask
 bool  fl_atmdisp, fl_flux, fl_var, fl_dq
 #bool  verbose
@@ -37,9 +39,9 @@ char sciname[SZ_FNAME], mdfname[SZ_FNAME], outname[SZ_FNAME],
      inst_name[SZ_KWVAL], varname[SZ_FNAME], dqname[SZ_FNAME],
      outvarname[SZ_FNAME], outdqname[SZ_FNAME], msg[SZ_LINE], 
      timestr[SZ_TIME], unit[SZ_KWVAL]
-pointer sciext, mdfext, varext, dqext, outext, inphu, outphu
-pointer outvarext, outdqext, outarr, outvararr, outdqarr, glog
-int fnum[1500], nc, xdim, ydim, ldim, lstart, noutpix, imexists, stat
+pointer sciext, mdfext, varext, dqext, inphu, outphu
+pointer outarr, outvararr, outdqarr, glog
+int fnum[1500], nc, xdim, ydim, ldim, lstart, noutpix, imexists
 real xc[1500], yc[1500], xmin, xmax, ymin, ymax, xsample, ysample
 real lcrpix, lcrval, lsample, flip
 real xadisp[6500], yadisp[6500], lc[6500]
@@ -67,6 +69,7 @@ begin
   call clgstr("outprefix", outprefix, SZ_FNAME)
   ssample = clgetr("ssample")
   bitmask = clgeti("bitmask")
+  dqthresh = clgetr("dqthresh")
   fl_atmdisp = clgetb("fl_atmdisp")
   fl_flux = clgetb("fl_flux")
   fl_var = clgetb("fl_var")
@@ -151,6 +154,9 @@ begin
   call printlog(glog, msg)
   call sprintf(msg, SZ_LINE, "bitmask     = %d\n")
     call pargi(bitmask)
+  call printlog(glog, msg)
+  call sprintf(msg, SZ_LINE, "dqthresh    = %.2f\n")
+    call pargr(dqthresh)
   call printlog(glog, msg)
   call sprintf(msg, SZ_LINE, "fl_atmdisp  = %b\n")
     call pargb(fl_atmdisp)
@@ -259,7 +265,7 @@ begin
   call printlog(glog, "Interpolating...\n")
   call recon(sciext, varext, dqext, outarr, outvararr, outdqarr, nc,
     xsample, ysample, xmin, ymin, xdim, ydim, ldim, lstart, fnum, xc, yc,
-    xadisp, yadisp, fl_atmdisp, bitmask, glog)
+    xadisp, yadisp, fl_atmdisp, bitmask, dqthresh, glog)
 
   # Scale output to flux per arcsec^2 if requested:
   if (fl_flux) call fscale(outarr, outvararr, noutpix)
@@ -463,7 +469,6 @@ procedure calcxydim(xmin, xmax, ymin, ymax, xsample, ysample, xdim, ydim)
 
 # Calculate output image dimensions
 
-pointer sciext
 real xmin, xmax, ymin, ymax, xsample, ysample
 int xdim, ydim
 
@@ -669,7 +674,6 @@ int lstart, ldim
 real lcrpix, lcrval, lsample, lc[ARB]
 
 pointer smw_wcs, smw_ct
-real x1, x2
 int l
 bool gotkw
 
@@ -829,7 +833,7 @@ end
 
 procedure recon(sciext, varext, dqext, outarr, outvararr, outdqarr, nc,
   xsample, ysample, x1, y1, xdim, ydim, ldim, lstart, fnum, xc, yc,
-  xadisp, yadisp, atmdisp, bitmask, glog)
+  xadisp, yadisp, atmdisp, bitmask, dqthresh, glog)
 
 # Resample the input data onto the datacube
 
@@ -837,17 +841,21 @@ pointer sciext, varext, dqext, outarr, outvararr, outdqarr
 int nc, xdim, ydim, ldim, lstart, fnum[ARB], bitmask
 real xsample, ysample, x1, y1, xc[ARB], yc[ARB], xadisp[ARB], yadisp[ARB]
 bool atmdisp
+real dqthresh
 pointer glog
 
 # Local variables
 long nspix, ninpix
-pointer iwk, wk, xout, yout, vout, varout, dqout, xarr, yarr, varr, varvarr
-pointer indat, invar, indq, inbuf, invarbuf, indqbuf
-int x, y, l, n, ncf, istat, stat, ltmp
-real xadj, yadj, sfact
+pointer iwk, wk, xout, yout, vout, varout, bitout, mskout, xarr, yarr, varr
+pointer varvarr, dqvarr, bitvarr, indat, invar, indq, inbuf, invarbuf, indqbuf
+pointer tptr
+int x, y, l, n, ncf, istat, stat, ltmp, dqval, dqbit, dqmax
+real xadj, yadj, sfact, bitthresh
 char msg[SZ_LINE]
+bool skip
 
 pointer imgs2r(), imgs2i()
+int ahivi()
 
 begin
 
@@ -864,11 +872,14 @@ begin
   call malloc(yout, nspix, TY_REAL)
   call malloc(vout, nspix, TY_REAL)
   call malloc(varout, nspix, TY_REAL)
-  call malloc(dqout, nspix, TY_INT)
+  call malloc(bitout, nspix, TY_REAL)
+  call malloc(mskout, nspix, TY_INT)
   call malloc(xarr, nc, TY_REAL)
   call malloc(yarr, nc, TY_REAL)
   call malloc(varr, nc, TY_REAL)
   call malloc(varvarr, nc, TY_REAL)
+  call malloc(dqvarr, nc, TY_INT)
+  call malloc(bitvarr, nc, TY_REAL)
   call malloc(inbuf, ninpix, TY_REAL)
   if (outvararr != NULL) call malloc(invarbuf, ninpix, TY_REAL)
   if (dqext != NULL) call malloc(indqbuf, ninpix, TY_INT)
@@ -899,7 +910,8 @@ begin
     # Clear output plane buffer(s):
     call aclrr(Memr[vout], nspix)
     call aclrr(Memr[varout], nspix)
-    call aclri(Memi[dqout], nspix)
+    call aclrr(Memr[bitout], nspix)
+    call aclri(Memi[mskout], nspix)
 
     # Use supplied adjustment for atmospheric dispersion or zero if
     # correction not requested:
@@ -923,15 +935,23 @@ begin
         if (outvararr != NULL) Memr[varvarr+ncf] = Memr[invarbuf+ltmp]
         # Keep this point if there's no DQ or the DQ is good (do the same
         # for VAR so it matches the SCI values):
-        if (dqext == NULL) ncf = ncf+1
-        else if (and(Memi[indqbuf+ltmp], bitmask) == 0) ncf = ncf+1
+        if (dqext == NULL)
+          ncf = ncf+1
+        else {
+          dqval = Memi[indqbuf+ltmp]
+          if (and(dqval, bitmask) == 0) {
+            # If keeping point, save DQ for possible propagation to the output:
+            Memi[dqvarr+ncf] = dqval
+            ncf = ncf+1
+          }
+        }
       }
     } # end for (n <= nc)
 
     # call PDA_IDBVIP(md,ncp,ndp,xd,yd,zd,nip,xi,yi,zi,iwk,wk,istat,status
     istat = 0; stat = 0
     call JDBVIP(1, 4, ncf, Memr[xarr], Memr[yarr], Memr[varr], nspix,
-                Memr[xout], Memr[yout], Memr[vout], Memi[dqout],
+                Memr[xout], Memr[yout], Memr[vout], Memi[mskout],
                 Memi[iwk], Memr[wk], istat, stat)
 
     if (istat != 0) {
@@ -942,13 +962,14 @@ begin
       call printlog(glog, msg)
 
       # Set DQ bad if interpolation failed, since still uninitialized:
-      call amovki(1, Memi[dqout], nspix)
+      call amovki(DQ_NO_DATA, Memi[mskout], nspix)
     }
 
-    # Copy output plane buffer to output array:
+    # Copy output plane buffer to output array and, if applicable, incorporate
+    # mask of pixels outwith the input data into output DQ array:
     call amovr(Memr[vout], Memr[outarr+l*nspix], nspix)
     if (outdqarr != NULL)
-      call amovi(Memi[dqout], Memi[outdqarr+l*nspix], nspix)
+      call amulki(Memi[mskout], DQ_NO_DATA, Memi[outdqarr+l*nspix], nspix)
 
     # Also resample the variance if applicable & copy it to the output:
     #
@@ -961,12 +982,56 @@ begin
       if (istat == 0)  # Only interpolate if it succeeded for SCI
         # Setting first parameter to 3 re-uses previous interpolation weights:
         call JDBVIP(3, 4, ncf, Memr[xarr], Memr[yarr], Memr[varvarr], nspix,
-                    Memr[xout], Memr[yout], Memr[varout], Memi[dqout],
+                    Memr[xout], Memr[yout], Memr[varout], Memi[mskout],
                     Memi[iwk], Memr[wk], istat, stat)
-        call amulkr(Memr[varout], sfact, Memr[outvararr+l*nspix], nspix)
+      call amulkr(Memr[varout], sfact, Memr[outvararr+l*nspix], nspix)
     }
 
-  } # end (for l < ldim)
+    # If both input and output have data quality arrays, transform any
+    # applicable DQ planes from one grid to the other and combine them in the
+    # output with the mask of edge pixels outside the range of input data:
+    if (outdqarr != NULL && dqext != NULL && istat == 0) {
+
+      # Find max. DQ value in use for this wavelength plane:
+      dqmax = ahivi(Memi[dqvarr], ncf)
+
+      # Loop over the bit planes:
+      for (dqbit=1; dqbit <= dqmax; dqbit=dqbit*2) {
+
+        # Don't process DQ planes for which the flagged points have already
+        # been omitted & interpolated over:
+        if (and(dqbit, bitmask) != 0) next
+
+        # Extract just this DQ plane to a floating-point array, for
+        # interpolation, skipping that processing if the result is empty:
+        skip = true
+        for (n=0; n < ncf; n=n+1) {
+          dqval = and(dqbit, Memi[dqvarr+n])
+          if (skip && dqval != 0) skip = false
+          Memr[bitvarr+n] = real(dqval)
+        }
+        if (skip) next
+
+        # Apply the same transformation to the DQ as for the science data
+        # (re-using previous interpolation weights):
+        call JDBVIP(3, 4, ncf, Memr[xarr], Memr[yarr], Memr[bitvarr], nspix,
+                    Memr[xout], Memr[yout], Memr[bitout], Memi[mskout],
+                    Memi[iwk], Memr[wk], istat, stat)
+
+        # Loop over output pixels and set this bit flag for those where the
+        # influence of input data with the same flag is over the threshold:
+        bitthresh = dqthresh * dqbit
+        tptr = outdqarr+l*nspix
+        for (n=0; n < nspix; n=n+1) {
+          if (abs(Memr[bitout+n]) > bitthresh)
+            Memi[tptr+n] = or(Memi[tptr+n], dqbit)
+        }
+
+      } # end for (dqbit)
+
+    } # end if (interpolating DQ)
+
+  } # end for (l < ldim)
 
   # Free buffers:	
   call mfree(iwk, TY_INT)
@@ -975,10 +1040,14 @@ begin
   call mfree(yout, TY_REAL)
   call mfree(vout, TY_REAL)
   call mfree(varout, TY_REAL)
+  call mfree(bitout, TY_REAL)
+  call mfree(mskout, TY_INT)
   call mfree(xarr, TY_REAL)
   call mfree(yarr, TY_REAL)
   call mfree(varr, TY_REAL)
   call mfree(varvarr, TY_REAL)
+  call mfree(dqvarr, TY_INT)
+  call mfree(bitvarr, TY_REAL)
   call mfree(inbuf, TY_REAL)
   if (outvararr != NULL) call mfree(invarbuf, TY_REAL)
   if (dqext != NULL) call mfree(indqbuf, TY_INT)

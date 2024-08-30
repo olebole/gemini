@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2017 Association of Universities for Research in Astronomy, Inc
+# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc
 
 procedure giflat (inflats, outflat)
 
@@ -1114,7 +1114,7 @@ nextimage:
                     gainval="default", logfile=l_logfile, \
                     verbose=no)
                 if (gsat.status != 0) {
-                    printlog ("ERROR - GIFLAT: GSAT returned a "//\
+                    printlog ("ERROR - GIREDUCE: GSAT returned a "//\
                         "non-zero status. Exiting", \
                         l_logfile, verbose+)
                     status = 1

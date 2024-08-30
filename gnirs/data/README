@@ -16,6 +16,12 @@ nearIRsky.dat                   IR Sky lines (0.88-2.25 microns) R=1700
 lowresargon.dat                 Argon lamp lines for R=1700
 skyLband.dat                    L band sky lines
 skyMband.dat                    M band sky lines
+sky_L_band_low_res.dat          L band sky lines (generated with ATRAN)
+sky_L_band_med_res.dat          L band sky lines (generated with ATRAN)
+sky_L_band_high_res.dat         L band sky lines (generated with ATRAN)
+sky_M_band_low_res.dat          M band sky lines (generated with ATRAN)
+sky_M_band_med_res.dat          M band sky lines (generated with ATRAN)
+sky_M_band_high_res.dat         M band sky lines (generated with ATRAN)
 
                            nsprepare files
 array.fits                      Detector description
@@ -78,6 +84,14 @@ gnirsn-sxd-long-32-mdf.fits
 gnirsn-sxd-long-111-mdf.fits
 gnirsn-sxd-short-32-mdf.fits
 gnirsn-sxd-short-111-mdf.fits
+gnirsn-ifu-long-blue-10-mdf2.fits
+gnirsn-ifu-long-blue-32-mdf2.fits
+gnirsn-ifu-long-blue-111.mdf2.fits
+gnirsn-ifu-long-red-10-mdf2.fits
+gnirsn-ifu-long-red-32-mdf2.fits
+gnirsn-ifu-long-red-111-mdf2.fits
+gnirsn-ifu-short-32-mdf2.fits
+gnirsn-ifu-short-111-mdf2.fits
 
                            nfquick files
 ifu-map.fits                   Mapping from IFU detector to sky

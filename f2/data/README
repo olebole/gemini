@@ -1,6 +1,6 @@
 -------------------------------------------------------------------------------
 FLAMINGOS-2 data files included in the Gemini IRAF package
-Version: October 8, 2013
+Version: June 8, 2022
 -------------------------------------------------------------------------------
 File                   Description
 -------------------------------------------------------------------------------
@@ -59,6 +59,8 @@ Ks_G0804.dat           FLAMINGOS-2 transmission information for Ks filter
 Ks_G0804.png           FLAMINGOS-2 transmission information for Ks filter
 JH_G0809.dat           FLAMINGOS-2 transmission information for JH filter
 JH_G0809.png           FLAMINGOS-2 transmission information for JH filter
+JH_G0816.dat           FLAMINGOS-2 transmission information for new JH filter
 HK_G0806.dat           FLAMINGOS-2 transmission information for HK filter
 HK_G0806.png           FLAMINGOS-2 transmission information for HK filter
+HK_G0817.dat           FLAMINGOS-2 transmission information for new HD filter
 -------------------------------------------------------------------------------

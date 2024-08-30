@@ -1,4 +1,4 @@
-# Copyright(c) 2011-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2011-2024 Association of Universities for Research in Astronomy, Inc.
 
 procedure gqecorr (inimages)
 
@@ -124,7 +124,7 @@ begin
     char    l_key_refimage, l_key_grating, l_key_grtilt, nodanswer
     char    l_key_date1, l_key_date2, l_task
     char    l_tabkey_slittilt, l_tabkey_slittilt_LS, secondop, inmaskname
-    char    indettype, indetector, ininstrument, ingrating, ingrtilt
+    char    indettype, indetector, ininstrument, ingrating
     char    inobsmode[200], refobsmode[200], thisobsmode
     char    tmpcorrim, tmppixels, tmponlypix, tmppiximg, tmp1dimg, tmp2dimg
     char    tmpoutimg, iminscoordds, tmp2dimgtilt
@@ -163,7 +163,7 @@ begin
     int     inobsdate, refobsdate, gmossccddate, gmossbiasdate, n_extentions
     int     ifuslit_precedence, first_stop, overlap
     real    refpix, refval, refxdelta, refydelta, thiscoeff, tilt
-    real    pi, ang_to_use, ycentre, maskpa
+    real    pi, ang_to_use, ycentre, maskpa, ingrtilt
     bool    l_fl_useprefix, isimaging, nocorrimages, alldone
     bool    norefimages, fl_filter_match, iscutLS, istilted, userdefined
     bool    userdefined_orig
@@ -1512,12 +1512,15 @@ SKIP_TESTS:
                 # Obtain the GRTILT of the refimage
                 keypar (l_input//"[0]", l_key_grtilt, silent+)
                 if (keypar.found) {
-                    ingrtilt = keypar.value
+                    ingrtilt = real(keypar.value)
                     # Obtain the GRTILT of the refimage
                     keypar (l_refimg//"[0]", l_key_grtilt, silent+)
                     if (keypar.found) {
                         # Check if they are the same
-                        if (keypar.value != ingrtilt) {
+                        #   KL 2020.10.08: This used to be a string comparison
+                        #   The new seqexec has a million digits.  The old 
+                        #   seqexec has 4, hence the 0.0001 level.
+                        if (abs(real(keypar.value) - ingrtilt) > 0.0001) {
                             # This was previously a fatal error but that
                             # prevented using an arc at a slightly different
                             # wavelength (eg. dither pos) for quick-look

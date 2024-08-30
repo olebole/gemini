@@ -1,6 +1,6 @@
 -------------------------------------------------------------------------
 GMOS data files included in the Gemini IRAF package
-Version: April 21, 2017
+Version: April 22, 2024
 Original Author: Inger Jorgensen (April 16, 2004)
 -------------------------------------------------------------------------
 
@@ -61,17 +61,26 @@ gmos-s_bpm_HAM_11_12amp_v1.fits      GMOS-S mult-extension bad pixel map for
 gmos-s_bpm_HAM_11_12amp_v1_mosaic.pl GMOS-S mosaicked bad pixel map for imaging
                                      mode using the new Hamamatsu CCDs in 
                                      12-amp mode (binned 1x1)
+gmos-s_bpm_HAM_11_12amp_v2_mosaic.pl GMOS-S mosaicked bad pixel map for imaging
+                                     mode using the 2023 Hamamatsu CCDs in 
+                                     12-amp mode (binned 1x1)
 gmos-s_bpm_HAM_22_12amp_v1.fits      GMOS-S mult-extension bad pixel map for
                                      imaging mode using the new Hamamatsu CCDs
                                      in 12-amp mode (binned 2x2)
 gmos-s_bpm_HAM_22_12amp_v1_mosaic.pl GMOS-S mosaicked bad pixel map for imaging
                                      mode using the new Hamamatsu CCDs in
                                      12-amp mode (binned 2x2)
+gmos-s_bpm_HAM_22_12amp_v2_mosaic.pl GMOS-S mosaicked bad pixel map for imaging
+                                     mode using the 2023 Hamamatsu CCDs in
+                                     12-amp mode (binned 2x2)
 gmos-s_bpm_HAM_44_12amp_v1.fits      GMOS-S mult-extension bad pixel map for
                                      imaging mode using the new Hamamatsu CCDs
                                      in 12-amp mode (binned 4x4)
 gmos-s_bpm_HAM_44_12amp_v1_mosaic.pl GMOS-S mosaicked bad pixel map for imaging
                                      mode using the new Hamamatsu CCDs in
+                                     12-amp mode (binned 4x4)
+gmos-s_bpm_HAM_44_12amp_v2_mosaic.pl GMOS-S mosaicked bad pixel map for imaging
+                                     mode using the 2023 Hamamatsu CCDs in
                                      12-amp mode (binned 4x4)
 
 chipgaps.dat                 Definition of gaps between the CCDs used for 
@@ -121,6 +130,10 @@ gnifu_slits.cfg              GMOS-N IFU configuration file for gfdisplay
 gnifu_slitb_mdf.fits         GMOS-N IFU MDF
 gnifu_slitr_mdf.fits         GMOS-N IFU MDF
 gnifu_slits_mdf.fits         GMOS-N IFU MDF
+
+gsifu_slitb_mdf_HAM-2.fits   GMOS-S IFU MDF for 2023 Hamamatsu CCDs
+gsifu_slitr_mdf_HAM-2.fits   GMOS-S IFU MDF for 2023 Hamamatsu CCDs
+gsifu_slits_mdf_HAM-2.fits   GMOS-S IFU MDF for 2023 Hamamatsu CCDs
 
 gsifu_slitb_mdf_HAM.fits     GMOS-S IFU MDF for Hamamatsu CCDs
 gsifu_slitr_mdf_HAM.fits     GMOS-S IFU MDF for Hamamatsu CCDs

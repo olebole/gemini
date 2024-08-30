@@ -1,4 +1,4 @@
-# Copyright(c) 2004-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2004-2024 Association of Universities for Research in Astronomy, Inc.
 
 # Initial version: acooke 27 aug 2004
 
@@ -63,7 +63,7 @@ begin
     char    tmpcursor, tmplog1, tmplog2, tmptab, tmpdq, tmpblank, tmpmask
     char    tmpprjtag, tmpprjref, template
     char    cjunk
-    real    scale, x1, x2, y1, y2, corner
+    real    scale, x1, x2, y1, y2, corner, xstartoff
     real    cmin, cmax
     real    crpix, border, blur, rjunk
 
@@ -425,12 +425,14 @@ begin
                     x2 = nsmdfhelper.ixhi
                     y2 = nsmdfhelper.iyhi
 
+                    xstartoff = max(0, -corner) # -ve corner = CCW tilt for IFU
+
                     if (debug) print ("["//x1//":"//x2//","//y1//":"//y2//"]")
 
                     imdelete (tmparith, verify-, >& "dev$null")
                     if (0 != corner) {
-                        imexpr ("I>="//x1//"+J*"//corner/(y2-y1)\
-                            //"&&I<="//x2//"-("//y2//"-J)*"//corner\
+                        imexpr ("I>="//x1+xstartoff//"+J*"//corner/(y2-y1)\
+                            //"&&I<="//x2-xstartoff//"-("//y2//"-J)*"//corner\
                             //"/"//(y2-y1)\
                             //"&&J>="//y1//"&&J<="//y2//"?1:a", \
                             tmparith, tmpmdfimg, 

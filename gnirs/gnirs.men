@@ -9,6 +9,7 @@ Spectroscopy:
         nsflat - Derive flat field from GCAL exposures
         nsedge - Extend the bad pixel mask to include aperture edges
 nsslitfunction - Extend flat field to include sky illumination
+  nfnormslices - Reincorporate throughput variation between slices into a flat
 
       nsreduce - Reduce spectra (dark, sky, flat, trim)
          nscut - Cut spectrum out of image frame (called by nsreduce)
@@ -30,6 +31,7 @@ nsslitfunction - Extend flat field to include sky illumination
      nschelper - Shift or group, and combine, spectra
        nsstack - Group spectra taken at the same offset position
       nsoffset - Measure the offset between two 2D images
+       nfapsum - Integrate flux over extensions to produce a 1D spectrum
 
        nfquick - Reconstruct IFU acquisition image
      nfflt2pin - Generate synthetic pinhole data from flat for IFU
