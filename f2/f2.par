@@ -4,4 +4,4 @@
  
 database,s,h,"database",,,"Directory for files containing feature data"
 logfile,s,h,"f2.log",,,"Logfile for tasks in the f2 package"
-version,s,h,"22Apr2024",,,"Package version date"
+version,s,h,"30Aug2024",,,"Package version date"

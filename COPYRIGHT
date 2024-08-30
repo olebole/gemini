@@ -1,6 +1,6 @@
 The Gemini IRAF package
 -------------------------
-This software is Copyright(c) 2000-2017 Association of Universities for
+This software is Copyright(c) 2000-2024 Association of Universities for
 Research in Astronomy, Inc.  This software is written and distributed by
 the Association of Universities for Research in Astronomy, Inc. (AURA) as
 operator of the Gemini Observatory under a cooperative agreement with
@@ -17,4 +17,4 @@ versions of the software must include this copyright statement.
 Also see lib/pda/Readme and lib/gslalib/Readme regarding separate copyright
 conditions for two third-party components used by the GMOS task gfcube.
 
-Hilo, Hawaii, July 20, 2017
+Hilo, Hawaii, August 30, 2024

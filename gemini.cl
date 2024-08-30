@@ -23,9 +23,10 @@
 #          Dec   7, 2015 KL	Release v1.13.1
 #          Apr  21, 2017 KL     Commissioning release v1.14comm
 #          Jul  20, 2017 KL     Release v1.14
-#
-# The latest version of the Gemini IRAF package is only compatible with
-# IRAF v2.16 from AstroConda (or Ureka)
+#          May  10, 2022 KL     Release v1.15
+#          Apr  22, 2024 KL     Release v1.16
+#          Aug  30, 2024 KL     Release v1.16.1
+
 
 # There appear to be several issues related to the new image template
 # code in IRAF v2.16, so do not use the new image templates 
@@ -75,34 +76,34 @@ keep
 
 cl < "gemini$lib/zzsetenv.def"
 
-set quirc       = "gemini$quirc/"
-set nifs        = "gemini$nifs/"
-set niri        = "gemini$niri/"
-set gnirs       = "gemini$gnirs/"
-set gmos        = "gemini$gmos/"
-set midir       = "gemini$midir/"
-set mostools    = "gemini$gmos/mostools/"
-set oscir       = "gemini$oscir/"
-set gemtools    = "gemini$gemtools/"
-set gcal        = "gemini$gcal/"
-set flamingos   = "gemini$flamingos/"
-set f2          = "gemini$f2/"
-set gsaoi       = "gemini$gsaoi/"
+set quirc               = "gemini$quirc/"
+set nifs                = "gemini$nifs/"
+set niri                = "gemini$niri/"
+set gnirs               = "gemini$gnirs/"
+set gmos                = "gemini$gmos/"
+set midir               = "gemini$midir/"
+set mostools            = "gemini$gmos/mostools/"
+set oscir               = "gemini$oscir/"
+set gemtools            = "gemini$gemtools/"
+set gcal                = "gemini$gcal/"
+set flamingos           = "gemini$flamingos/"
+set f2                  = "gemini$f2/"
+set gsaoi               = "gemini$gsaoi/"
 
 
 package gemini, bin = gembin$
 
-task quirc.pkg    = quirc$quirc.cl
-task nifs.pkg     = nifs$nifs.cl
-task niri.pkg     = niri$niri.cl
-task gnirs.pkg    = gnirs$gnirs.cl
-task gmos.pkg     = gmos$gmos.cl
-task oscir.pkg    = oscir$oscir.cl
-task gemtools.pkg = gemtools$gemtools.cl
-task flamingos.pkg  = flamingos$flamingos.cl
-task f2.pkg       = f2$f2.cl
-task midir.pkg    = midir$midir.cl
-task gsaoi.pkg    = gsaoi$gsaoi.cl
+task quirc.pkg          = quirc$quirc.cl
+task nifs.pkg           = nifs$nifs.cl
+task niri.pkg           = niri$niri.cl
+task gnirs.pkg          = gnirs$gnirs.cl
+task gmos.pkg           = gmos$gmos.cl
+task oscir.pkg          = oscir$oscir.cl
+task gemtools.pkg       = gemtools$gemtools.cl
+task flamingos.pkg      = flamingos$flamingos.cl
+task f2.pkg             = f2$f2.cl
+task midir.pkg          = midir$midir.cl
+task gsaoi.pkg          = gsaoi$gsaoi.cl
 
 task $sed = $foreign
 hidetask sed
@@ -110,8 +111,12 @@ hidetask sed
 if (motd) {
   print(" ")
   print("           +----------------- Gemini IRAF Package -----------------+")
-  print("           |              Version 1.16, April 20, 2023             |")
+  print("           |            Version 1.16.1, August 30, 2024            |")
   print("           |             Requires IRAF v2.18 or greater            |")
+  print("           |                                                       |")
+  print("           |             Gemini Observatory, Hilo, Hawaii          |")
+  print("           |  Please use the help desk for submission of questions |")
+  print("           |        https://www.gemini.edu/observing/helpdesk      |")
   print("           +-------------------------------------------------------+")
   print(" ")
   print("     Warning setting imtype=fits")

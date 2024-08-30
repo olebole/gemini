@@ -2,7 +2,7 @@
 
 procedure quircinfo
 
-char version {"22Apr2024", prompt="Package version date"}
+char version {"30Aug2024", prompt="Package version date"}
 
 begin
 

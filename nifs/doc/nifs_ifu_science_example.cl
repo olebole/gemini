@@ -159,6 +159,10 @@ while (fscan (scilis, scifile) != EOF) {
     junk = fscan (skylis, skyfile)
     gemarith (scifile, "-", skyfile, "g"//scifile, fl_vardq+, 
     logfile="nifs.log")
+    imexpr("nint(a)", "tmpdq", "g"//scifile//"[DQ]", outtype="ushort")
+    imcopy("tmpdq", "g"//scifile//"[DQ,overwrite]")
+    imdelete("tmpdq")
+
 }
 
 #flat field and cut the data

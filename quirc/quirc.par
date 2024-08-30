@@ -3,4 +3,4 @@
 # Package parameters for the quirc package
  
 logfile,s,h,"quirc.log",,,"Logfile for tasks in the quirc package"
-version,s,h,"22Apr2024",,,"Package version date"
+version,s,h,"30Aug2024",,,"Package version date"
