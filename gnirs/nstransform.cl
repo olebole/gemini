@@ -639,7 +639,8 @@ begin
 
                 # The previous code implied that this is necessary before
                 # running transform:
-                imcopy (img, tmpdq, verbose-)
+                #imcopy (img, tmpdq, verbose-)
+                imexpr ("nint(a)", tmpdq, img, outtype="ushort")  # counter gemarith bug
                 gemhedit (tmpdq, l_key_dispaxis, l_dispaxis, \
                     "Dispersion axis", delete-)
                 gemhedit (tmpdq, "WCSDIM", 2, "", delete+)
@@ -652,9 +653,9 @@ begin
                 if (dqmax < 65536) dqtype = "ushort"
                 else dqtype = "uint"
                 for (dqbit=dqmin; dqbit <= dqmax; dqbit*=2) {
-
+                
                     # Extract bit plane:
-                    imexpr("a & b", dqplane1, a=tmpdq, b=dqbit, dims="auto",
+                    imexpr("a & b", dqplane1, tmpdq, dqbit, dims="auto",
                         intype="auto", outtype="real", refim="auto", verbose-)
                     imstat(dqplane1, fields="npix", lower=1, upper=INDEF,
                            format=no) | scan (ndq)
@@ -682,8 +683,8 @@ begin
 
                         # Anything above dqthresh is considered contaminated,
                         # so set to 1
-                        imexpr ("abs(a) > c ? b : 0", dqplane1, a=dqplane2, \
-                            b=dqbit, c=dqbit*dqthresh, dims="auto", \
+                        imexpr ("abs(a) > c ? b : 0", dqplane1, dqplane2, \
+                            dqbit, dqbit*dqthresh, dims="auto", \
                             intype="auto", outtype=dqtype, refim="auto", \
                             bwidth=0, btype="nearest", bpixval=0, \
                             rangecheck+, verbose-, exprdb = "none")
@@ -691,7 +692,7 @@ begin
 
                         # Accumulate transformed plane into output DQ:
                         if (imaccess(dqaccum)) {
-                            imexpr("a | b", dqplane2, a=dqaccum, b=dqplane1,
+                            imexpr("a | b", dqplane2, dqaccum, dqplane1,
                                 dims="auto", intype="auto", outtype=dqtype,
                                 refim="auto", verbose-)
                             imdelete (dqplane1, verify-, >& "dev$null")

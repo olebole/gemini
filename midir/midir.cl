@@ -19,6 +19,7 @@
 #          Jul  20, 2017 KL     Release v1.14
 #          Jun   8, 2022 KL     Release v1.15
 #          Apr  22, 2024 KL     Release v1.16
+#          Aug  30, 2024 KL     Release v1.16.1
 #
 # Load necessary packages - if anything else than loaded
 # by gemini should be necessary

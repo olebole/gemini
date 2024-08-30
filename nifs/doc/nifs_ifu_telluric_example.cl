@@ -117,6 +117,9 @@ string tellfile
 while (fscan (telllis, tellfile) != EOF) {
 gemarith("n"//tellfile,"-","n"//telluric//"_sky","sn"//tellfile,
   fl_vardq+,logfile=log_file)
+imexpr("nint(a)", "tmpdq", "sn"//tellfile//"[DQ]", outtype="ushort")
+imcopy("tmpdq", "sn"//tellfile//"[DQ,overwrite]")
+imdelete("tmpdq")
 }
 
 #reduce and flat field the data

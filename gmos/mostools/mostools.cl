@@ -21,6 +21,7 @@
 #          Jul  20, 2017 KL     Release v1.14
 #          Jun   8, 2022 KL     Release v1.15
 #          Apr  22, 2024 KL     Release v1.16
+#          Aug  30, 2024 KL     Release v1.16.1
 #
 # necessary packages - most are already loaded by gmos and gemtools
 
@@ -30,9 +31,12 @@ package mostools
 #set     min_lenuserarea = 200000
 
 # conversion tasks
+#task mkobjtable=mostools$mkobjtable.cl # NOT RELEASED
 task app2objt=mostools$app2objt.cl
+#task ascii2objt=mostools$ascii2objt.cl # NOT RELEASED
 task stsdas2objt=mostools$stsdas2objt.cl
 
+#task chkobjtable=mostools$chkobjtable.cl # NOT RELEASED
 
 task mdfplot=mostools$mdfplot.cl
 
