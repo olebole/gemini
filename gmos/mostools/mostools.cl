@@ -31,12 +31,8 @@ package mostools
 #set     min_lenuserarea = 200000
 
 # conversion tasks
-#task mkobjtable=mostools$mkobjtable.cl # NOT RELEASED
 task app2objt=mostools$app2objt.cl
-#task ascii2objt=mostools$ascii2objt.cl # NOT RELEASED
 task stsdas2objt=mostools$stsdas2objt.cl
-
-#task chkobjtable=mostools$chkobjtable.cl # NOT RELEASED
 
 task mdfplot=mostools$mdfplot.cl
 
