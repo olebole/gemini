@@ -660,11 +660,6 @@ begin
         else
             l_linlimit = nint (l_sat*l_nonlinlimit)
 
-        print("KLDEBUG - l_sat = "//l_sat)
-        print("KLDEBUG - l_linlimit = "//l_linearlimit)
-        print("KLDEBUG - l_linlimit = "//l_nonlinlimit)
-        print("KLDEBUG - l_linlimit = "//l_linlimit)
-
 	if (alreadyfixed[i]) {
             # Copy SCI plane of already-prepared image
 	    imcopy (in[i]//"[SCI]", tmpinimage, verbose-, >& "dev$null")
