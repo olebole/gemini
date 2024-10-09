@@ -596,14 +596,14 @@ begin
             varcorners = mktemp ("tmpvarcorners")
             dqcorners = mktemp ("tmpdqcorners")
             expr = "b & "//corners//" ? 0 : a"
-            imexpr (expr, scicorners, a=imgin//sec, b=imgin//secdq,
+            imexpr (expr, scicorners, imgin//sec, imgin//secdq,
                 dims="auto", intype="auto", outtype="auto", refim="a",
                 verbose-)
             if (fl_addvar || useinputvar)
-                imexpr (expr, varcorners, a=imgin//secvar, b=imgin//secdq,
+                imexpr (expr, varcorners, imgin//secvar, imgin//secdq,
                     dims="auto", intype="auto", outtype="auto", refim="a",
                     verbose-)
-            imexpr (expr, dqcorners, a=imgin//secdq, b=imgin//secdq,
+            imexpr (expr, dqcorners, imgin//secdq, imgin//secdq,
                 dims="auto", intype="auto", outtype="auto", refim="a",
                 verbose-)
         } else {
