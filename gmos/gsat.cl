@@ -38,6 +38,7 @@ begin
     int     bx1, bx2, by1, by2, ubx1, ubx2, uby1, uby2, nbiascontam
     int     xbin, ybin
     bool    iseev, ise2vDD, ishamamatsu, inelectrons, isoversub, gainorig
+    string  sat_fmt, climit_fmt
 
     # Declare local user variables
     char    l_inimage
@@ -637,8 +638,9 @@ begin
 
     printlog ("GSAT: Calculated CCD saturation limit is "//l_saturation, \
         l_logfile, l_verbose)
+    printf("%.2f\n", controller_limit) | scan (climit_fmt)
     printlog ("GSAT: Calculated controller saturation limit is "//\
-        controller_limit, l_logfile, l_verbose)
+        climit_fmt, l_logfile, l_verbose)
 
     # Compare controller limit to CCD limit to set output saturation
     l_saturation = min (l_saturation, controller_limit)
@@ -662,7 +664,8 @@ begin
         saturation = l_saturation
     }
 
-    printlog ("GSAT: Output saturation is "//saturation, \
+    printf("%.2f\n", saturation) | scan (sat_fmt)
+    printlog ("GSAT: Output saturation is "//sat_fmt, \
         l_logfile, l_verbose)
 
     goto clean
