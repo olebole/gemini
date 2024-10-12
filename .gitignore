@@ -71,3 +71,10 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# GIRAF test suite files to ignore
+CVS
+gemlocal
+gnirs/data/f2eng.dat
+f2/data/f2array_eng.fits
+
