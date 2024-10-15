@@ -44,6 +44,7 @@ begin
     char    tmpoutsci, tmpoutvar, tmpoutdq, tmpexpr, dqexpr
     bool    firstimg, firstext, havedq, incvar, incdq
     struct  sdate
+    string  a, b, c
 
     status = 1
     cache ("gnirs", "nsheaders", "gemextn", "keypar", "gemdate")
