@@ -75,7 +75,7 @@ begin
     string  filelist, scilist, dqlist, specsec1, phulist
     string  img, varimg, dqimg, dqsum, dqsumold, suf, illumvar, tmplog, phu
     string  tmpdq, combout, combsig, combdq, illum, badhdr
-    string  tmpimg
+    string  a, b, c, tmpimg
     real    norm, stddev
     int     i, k, n, j, l, idum, nbad, len, junk, nsci, iextn, nextn
     int     iver, nver, nx, ny, dispaxis, tnx, tny
