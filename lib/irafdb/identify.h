@@ -1,7 +1,5 @@
 # Task parameters
 
-define  P2R             ($1)
-
 define	ID_LENSTRING	99		# Length of strings in ID structure
 define	ID_LENSTRUCT	354		# Length ID structure
 
