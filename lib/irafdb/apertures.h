@@ -20,8 +20,6 @@
 define	AP_LEN		13			# Length of aperture structure
 define	SZ_APTITLE	60			# Length of aperture title
 
-define  P2R             ($1)
-
 define	AP_ID		Memi[$1]		# Aperture ID
 define	AP_TITLE	Memi[$1+1]		# Pointer to title
 define	AP_BEAM		Memi[$1+2]		# Aperture beam number
