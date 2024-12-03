@@ -22,6 +22,7 @@ int     status      {0, prompt = "Exit status (0=good)"}
 struct  *scanfile1  {"", prompt = "Internal use only"}
 struct  *scanfile2  {"", prompt = "Internal use only"}
 struct  *scanfile3  {"", prompt = "Internal use only"}
+struct  *scanfile4  {"", prompt = "Internal use only"}
 
 begin
 
@@ -1041,10 +1042,11 @@ begin
 		        "c2+0.5*slitsize_mx*"//(asecmm / pixscale))
 		    tlinear (tmptab2, "STDOUT", "slitpos_mx", "slitcen", \
 		        > tmpcenter)
-		    scanfile1 = tmpcenter
+		    scanfile4 = tmpcenter
 		    for (i=1; i<=5; i+=1) {
-		        j = fscan(scanfile1, l_struct)
+		        j = fscan(scanfile4, l_struct)
 	            }
+                    scanfile4 = ""
 		    print (l_struct) | scan (i, i, i, lsq_c, lsq_m)
 		    if (debug) {
                         print ("regression slope, intercept:", lsq_m, lsq_c)
@@ -2273,6 +2275,7 @@ clean:
     scanfile1 = ""
     scanfile2 = ""
     scanfile3 = ""
+    scanfile4 = ""
 
     if (status == 1) {
         if (access(tmptodel)) {
