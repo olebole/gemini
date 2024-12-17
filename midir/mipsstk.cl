@@ -270,7 +270,13 @@ begin
                 fields="midpt", lower=INDEF, upper=INDEF, format-, nclip=0,
                 lsigma=3., usigma=3., binwidth=0.1, cache-) | scanf("%s", 
                 midval)
-            if (stridx(midval,"INDEF") == 0) {
+            #if (stridx(midval,"INDEF") == 0) {
+            #  KL - 20241217
+            #  KL - in PyRAF if "INDEF" is either one of the argument in stridx
+            #       it *always* return "INDEF" and never triggers the if block
+            #       This has been like that since we switched to PyRAF and was
+            #       never caught.  Even the reference outputs had the bad output.
+            if (midval != "INDEF") {
                 nval = fscanf (midval, "%f", chlevel)
                 imarith (tmpwork[1]//"["//str(m)//":"//str(m+19)//",1:240]",
                     "-", chlevel, tmp1)
@@ -286,7 +292,8 @@ begin
                 fields="midpt", lower=INDEF, upper=INDEF, format-, nclip=0,
                 lsigma=3., usigma=3., binwidth=0.1, cache-) | scanf("%s", 
                 midval)
-            if (stridx(midval,"INDEF") == 0) {
+            #if (stridx(midval,"INDEF") == 0) {
+            if (midval != "INDEF") {
                 nval = fscanf (midval, "%f", chlevel)
                 imarith (tmpwork[2]//"["//str(m)//":"//str(m+19)//",1:240]",
                     "-", chlevel, tmp1)
@@ -302,7 +309,8 @@ begin
                 fields="midpt", lower=INDEF, upper=INDEF, format-, nclip=0,
                 lsigma=3., usigma=3., binwidth=0.1, cache-) | scanf("%s", 
                 midval)
-            if (stridx(midval,"INDEF") == 0) {
+            #if (stridx(midval,"INDEF") == 0) {
+            if (midval != "INDEF") {
                 nval = fscanf (midval, "%f", chlevel)
                 imarith (tmpwork[3]//"["//str(m)//":"//str(m+19)//",1:240]",
                     "-", chlevel, tmp1)
