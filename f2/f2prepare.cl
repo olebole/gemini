@@ -275,7 +275,8 @@ begin
     while (fscan (scanfile, l_temp) != EOF) {
         bad = no
         # Remove rawpath
-        l_temp = substr (l_temp, strlen (l_rawpath) + 1, strlen (l_temp))
+        if (l_rawpath = substr (l_temp, 1, strlen(l_rawpath))) 
+            l_temp = substr (l_temp, strlen (l_rawpath) + 1, strlen (l_temp))
 
         # Remove .fits if present
         if (substr (l_temp, strlen (l_temp) - 4, strlen (l_temp)) == ".fits")
