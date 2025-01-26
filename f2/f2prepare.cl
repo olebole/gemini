@@ -366,20 +366,20 @@ begin
             if (substr (l_temp, strlen (l_temp) - 4, strlen (l_temp)) == \
                 ".fits")
                 l_temp = substr (l_temp, 1, (strlen (l_temp) - 5))
-                noutimages = noutimages + 1
-                if (noutimages > maxfiles) {
-                    printlog ("ERROR - F2PREPARE: Maximum number of output \
-                        images exceeded ("// str (maxfiles) //")", l_logfile, \
-                        verbose+)
-                    status = 1 
-                    goto clean
-                }
-                out[noutimages] = l_temp 
-                if (imaccess (out[noutimages])) {
-                    printlog ("ERROR - F2PREPARE: Output image \
-                        "// out[noutimages] //" exists", l_logfile, verbose+)
-                    nbad += 1
-                }
+            noutimages = noutimages + 1
+            if (noutimages > maxfiles) {
+                printlog ("ERROR - F2PREPARE: Maximum number of output \
+                    images exceeded ("// str (maxfiles) //")", l_logfile, \
+                    verbose+)
+                status = 1 
+                goto clean
+            }
+            out[noutimages] = l_temp 
+            if (imaccess (out[noutimages])) {
+                printlog ("ERROR - F2PREPARE: Output image \
+                    "// out[noutimages] //" exists", l_logfile, verbose+)
+                nbad += 1
+            }
         } # end while
     }
     scanfile = ""
