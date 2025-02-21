@@ -85,7 +85,7 @@ begin
     bool    delete_keywords, stored, l_verbosesave
     int     i, nsciext[200], nim, nout, objectid, num, ybin, nextend
     int     mdfpos[200], nbad, appix
-    int     masktype, l_dispaxissave
+    int     masktype, l_dispaxissave, p_apwidth
     int     nin, nref, tint, pixcw, mdfrow, nx, y1, y2, y3, y4, inst, iccd
     real    l_sgain, l_sron, scale, slitlen, objoff, pixscale[2,3], ap1, ap2
 
@@ -759,7 +759,7 @@ begin
         imgets (img//"[0]", "CCDSUM")
         tint = fscanf(imgets.value, "%*d %d", ybin)
         scale = pixscale[inst,iccd]*real(ybin)
-        l_apwidth = l_apwidth/(2.0*scale)
+        p_apwidth = l_apwidth/(2.0*scale)
 
         # Create output image (copy PHU from input and the MDF)
         tcopy (img//"["//mdfpos[num]//"]", mdffile//".fits", verbose-)
@@ -835,8 +835,8 @@ begin
                         y1 = int(max(1., 0.5 * ((1.0-l_mos_bsample) * \
                             slitlen)) - objoff)
                         y4 = int(slitlen - y1 - 2 * objoff)
-                        y2 = int(max(y1, -l_apwidth))
-                        y3 = int(min(y4, l_apwidth))
+                        y2 = int(max(y1, -p_apwidth))
+                        y3 = int(min(y4, p_apwidth))
                         bsample = y1//":"//y2//","//y3//":"//y4
 
                     } else {
@@ -867,12 +867,12 @@ begin
                     interactive=l_interactive, find=l_find, \
                     recenter=l_recenter, resize-, edit+, trace=l_trace, \
                     fittrace+, extract+, extras+, review+, line=pixcw, \
-                    nsum=l_tnsum, lower=(-1. * l_apwidth), upper=l_apwidth, \
+                    nsum=l_tnsum, lower=(-1. * p_apwidth), upper=p_apwidth, \
                     apidtable="", b_function=l_bfunction, b_order=l_border, \
                     b_sample=bsample, b_naverage=l_bnaverage, \
                     b_niterate=l_bniterate, b_low_reject=l_blow_reject, \
                     b_high_reject=l_bhigh_reject, b_grow=l_bgrow, \
-                    width=l_apwidth, radius=10., threshold=0., minsep=5., \
+                    width=p_apwidth, radius=10., threshold=0., minsep=5., \
                     maxsep=1000., order="increasing", aprecenter="", \
                     npeaks=INDEF, shift+, llimit=INDEF, ulimit=INDEF, \
                     ylevel=0.1, peak+, bkg-, r_grow=0., avglimits-, \
@@ -890,12 +890,12 @@ begin
                     interactive=l_interactive, find=l_find, \
                     recenter=l_recenter, resize-, edit+, trace=l_trace, \
                     fittrace+, extract+, extras+, review+, line=pixcw, \
-                    nsum=l_tnsum, lower=(-1. * l_apwidth), upper=l_apwidth, \
+                    nsum=l_tnsum, lower=(-1. * p_apwidth), upper=p_apwidth, \
                     apidtable="", b_function=l_bfunction, b_order=l_border, \
                     b_sample=bsample, b_naverage=l_bnaverage, \
                     b_niterate=l_bniterate, b_low_reject=l_blow_reject, \
                     b_high_reject=l_bhigh_reject, b_grow=l_bgrow, \
-                    width=l_apwidth, radius=10., threshold=0., minsep=5., \
+                    width=p_apwidth, radius=10., threshold=0., minsep=5., \
                     maxsep=1000., order="increasing", aprecenter="", \
                     npeaks=INDEF, shift+, llimit=INDEF, ulimit=INDEF, \
                     ylevel=0.1, peak+, bkg-, r_grow=0., avglimits-, \
