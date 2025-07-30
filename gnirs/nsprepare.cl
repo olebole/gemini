@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsprepare (inimages) 
 
@@ -80,6 +80,7 @@ begin
     char    l_key_sat = ""
     char    l_key_nonlinear = ""
     char    l_key_arrayid = ""
+    char    l_key_controllerid = ""
     char    l_key_filter = ""
     char    l_key_grating = ""
     char    l_key_decker = ""
@@ -121,7 +122,7 @@ begin
     real    nonlinlimit, coeff1, coeff2, coeff3
     real    vdduc, vdet, linlimit
     real    biasvolt
-    char    arrayid
+    char    arrayid, ctrlid
     char    filter, filter1, filter2, filter3, pupil, fpmask, shiftfile
     char    varexpression, tempexpression, temp, word, badhdr, dark
     real    pixscl, cval1, cval2, x
@@ -240,6 +241,8 @@ begin
     if ("" == l_key_nonlinear) badhdr = badhdr + " key_nonlinear"
     junk = fscan (nsheaders.key_arrayid, l_key_arrayid)
     if ("" == l_key_arrayid) badhdr = badhdr + " key_arrayid"
+    junk = fscan (nsheaders.key_controllerid, l_key_controllerid)
+    # okay if not found.
     junk = fscan (nsheaders.key_filter, l_key_filter)
     if ("" == l_key_filter) badhdr = badhdr + " key_filter"
     junk = fscan (nsheaders.key_grating, l_key_grating)
@@ -876,6 +879,18 @@ begin
             arrayid = keypar.value
             if (debug) print ("arrayid: " // arrayid)
         }
+        if ("" != l_key_controllerid) {
+            keypar (phu, l_key_controllerid, silent+)
+            ctrlid = ""
+            if (keypar.found) {
+                ctrlid = keypar.value
+                arrayid = arrayid//"_"//ctrlid
+                printlog ("NSPREPARE: full arrayid "// arrayid, \
+                    l_logfile, l_verbose)
+            }
+        }
+        if (debug) print ("full arrayid: " // arrayid)
+
 
         # Read array info from table
 

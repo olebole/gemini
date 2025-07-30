@@ -1,4 +1,4 @@
-# Copyright(c) 2003-2011 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2003-2025 Association of Universities for Research in Astronomy, Inc.
 
 # This code brought to you by acooke, 6 Dec 2003.
 
@@ -24,6 +24,7 @@ char	key_gain	{prompt = "Header keyword for gain (e-/ADU)"}			# OLDP-3
 char	key_sat		{prompt = "Header keyword for saturation (ADU)"}		# OLDP-3
 char	key_nonlinear	{prompt = "Header keyword for non-linear regime (ADU)"}		# OLDP-3
 char    key_arrayid {prompt = "Header keyword for array ID"}            # OLDP-3
+char    key_controllerid {prompt = "Header keyword for the controller ID (GNIRS)"}
 char	key_filter	{prompt = "Header keyword for filter"}				# OLDP-3
 char	key_decker	{prompt = "Header keyword for decker"}				# OLDP-3
 char	key_slit	{prompt = "Header keyword for slit"}				# OLDP-3

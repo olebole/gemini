@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2022 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsappwave (inimages) 
 
@@ -43,6 +43,7 @@ begin
     char    l_key_fpmask = ""
     char    l_key_order = ""
     char    l_key_arrayid = ""
+    char    l_key_controllerid = ""
     char    l_key_dispaxis = ""
     char    l_key_wave = ""
     char    l_key_delta = ""
@@ -62,7 +63,7 @@ begin
     int     dispaxis, spatial, iorder, exti
     char    tmpin, tmpout, tmpexpand, tmpall, tmpextn
     char    inimg, outimg, extn, line, inphu, outphu, inherit, inextn
-    char    camera, filter, prism, grating, fpmask, order, arrayid
+    char    camera, filter, prism, grating, fpmask, order, arrayid, ctrlid
     real    wave, wavevar
     int     waveorder
     char    extns[3], badhdr, keyfound, unused
@@ -103,6 +104,8 @@ begin
     if ("" == l_key_order) badhdr = badhdr + " key_order"
     junk = fscan (nsheaders.key_arrayid, l_key_arrayid)
     if ("" == l_key_arrayid) badhdr = badhdr + " key_arrayid"
+    junk = fscan (nsheaders.key_controllerid, l_key_controllerid)
+    # okay if not defined.
     junk = fscan (nsheaders.key_dispaxis, l_key_dispaxis)
     if ("" == l_key_dispaxis) badhdr = badhdr + " key_dispaxis"
     junk = fscan (nsheaders.key_wave, l_key_wave)
@@ -517,6 +520,17 @@ begin
                 printlog ("WARNING - NSAPPWAVE: No value found for " \
                     // l_key_arrayid // " (key_arrayid) in " // inphu // ".", \
                     l_logfile, l_verbose)
+            }
+
+            if ("" != l_key_controllerid) {
+                keypar (inphu, l_key_controllerid, silent+)
+                ctrlid = ""
+                if (keypar.found) {
+                    ctrlid = keypar.value
+                    arrayid = arrayid/"_"//ctrlid
+                    printlog ("NSAPPWAVE: full arrayid "// arrayid, \
+                        l_logfile, l_verbose)
+                }
             }
 
             keypar (inphu, l_key_dispaxis, silent+)

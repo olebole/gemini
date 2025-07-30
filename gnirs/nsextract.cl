@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsextract (inimages) 
 
@@ -88,6 +88,7 @@ begin
     char    l_var_ext = ""
     char    l_dq_ext = ""
     char    l_key_arrayid = ""
+    char    l_key_controllerid = ""
     char    l_key_prism = ""
     char    l_key_decker = ""
     char    l_key_fpmask = ""
@@ -98,7 +99,7 @@ begin
     int     nin, nout, nbad, version
     char    tmpextn, extn, prev, ver, text, tmpsn
     char    prism, decker, fpmask, aprow, search
-    char    arrayid = ""
+    char    arrayid = "", ctrlid = ""
     int     ap_line, ap_order, ap_upper, ap_lower
     char    ap_sample, tracename, dbtracename, bg_sample
     char    tmpvar, tmpdq, tmpscivar
@@ -197,6 +198,8 @@ begin
     if ("" == l_dq_ext) badhdr = badhdr + " dq_ext"
     junk = fscan (nsheaders.key_arrayid, l_key_arrayid)
     if ("" == l_key_arrayid) badhdr = badhdr + " key_arrayid"
+    junk = fscan (nsheaders.key_controllerid, l_key_controllerid)
+    # okay if not defined.
     junk = fscan (nsheaders.key_prism, l_key_prism)
     if ("" == l_key_prism) badhdr = badhdr + " key_prism"
     junk = fscan (nsheaders.key_decker, l_key_decker)
@@ -547,6 +550,18 @@ begin
             }
             arrayid = ""
         }
+
+        if ("" != l_key_controllerid) {
+            keypar (phu, l_key_controllerid, silent+)
+            ctrlid = ""
+            if (keypar.found) {
+                ctrlid = keypar.value
+                arrayid = arrayid//"_"//ctrlid
+                printlog ("NSEXTRACT: full arrayid "// arrayid, \
+                    l_logfile, l_verbose)
+            }
+        }
+
         if (debug) print ("arrayid: " // arrayid)
     }
 
@@ -679,6 +694,17 @@ begin
                     }
                     arrayid = ""
                 }
+                if ("" != l_key_controllerid) {
+                    keypar (phu, l_key_controllerid, silent+)
+                    ctrlid = ""
+                    if (keypar.found) {
+                        ctrlid = keypar.value
+                        arrayid = arrayid//"_"//ctrlid
+                        printlog ("NSEXTRACT: full arrayid "// arrayid, \
+                            l_logfile, l_verbose)
+                    }
+                }
+
                 if (debug) print ("arrayid: " // arrayid)
             }
 
