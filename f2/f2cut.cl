@@ -1986,7 +1986,7 @@ NEXTSLIT:
                             tmprefim, l_logfile, verbose+)
                         goto clean
                     } else {
-                        ix1 = nint (tabpar.value)
+                        ix1 = int (tabpar.value)
                     }
 
                     tabpar (table=tmprefim // mdf, col="SECX2", \
@@ -1996,7 +1996,7 @@ NEXTSLIT:
                             tmprefim, l_logfile, verbose+)
                         goto clean
                     } else {
-                        ix2 = nint (tabpar.value)
+                        ix2 = int (tabpar.value)
                     }
 
                     tabpar (table=tmprefim // mdf, col="SECY1", \
@@ -2006,7 +2006,7 @@ NEXTSLIT:
                             tmprefim, l_logfile, verbose+)
                         goto clean
                     } else {
-                        iy1 = nint (tabpar.value)
+                        iy1 = int (tabpar.value)
                     }
 
                     tabpar (table=tmprefim // mdf, col="SECY2", \
@@ -2016,7 +2016,7 @@ NEXTSLIT:
                             tmprefim, l_logfile, verbose+)
                         goto clean
                     } else {
-                        iy2 = nint (tabpar.value)
+                        iy2 = int (tabpar.value)
                     }
 
                     if (debug)
