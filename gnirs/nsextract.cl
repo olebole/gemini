@@ -99,7 +99,8 @@ begin
     int     nin, nout, nbad, version
     char    tmpextn, extn, prev, ver, text, tmpsn
     char    prism, decker, fpmask, aprow, search
-    char    arrayid = "", ctrlid = ""
+    char    arrayid = ""
+    char    ctrlid = ""
     int     ap_line, ap_order, ap_upper, ap_lower
     char    ap_sample, tracename, dbtracename, bg_sample
     char    tmpvar, tmpdq, tmpscivar
