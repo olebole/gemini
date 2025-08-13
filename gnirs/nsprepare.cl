@@ -970,6 +970,10 @@ begin
                         table " // l_arraytable, l_logfile, verbose+) 
                     goto clean
                 } else coeff1 = real (tabpar.value)
+                #} else {
+                #    printf(tabpar.value)
+                #    printf(tabpar.value) | scan(coeff1)
+                #}
 
                 tabpar (table = tmparray, column = "coeff2", row = 1, format-)
                 if (tabpar.undef) {
@@ -1754,7 +1758,7 @@ begin
             delete (tmphead, verify-, >& "dev$null") 
 
             if (l_fl_correct) {
-                printf ("%7.5f %7.5f %7.5f\n", coeff1, coeff2, coeff3) \
+                printf ("%8.6f %8.6f %8.6f\n", coeff1, coeff2, coeff3) \
                     | scan (l_struct)
                 gemhedit (phu, "NONLINCR", l_struct, 
                     "Non-linear correction applied", delete-)

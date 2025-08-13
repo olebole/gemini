@@ -125,6 +125,7 @@ begin
     real    cd11obs, cd12obs, cd21obs, cd22obs, jacob
     real    pi, cospa, sinpa, torad, abserr, tiny, errlim
     real    offset, stddev, midpt
+    real    kwcoeff1, kwcoeff2, kwcoeff3
 
     struct  l_struct
 
@@ -772,7 +773,9 @@ begin
                 printlog ("ERROR - NFPREPARE: No nonlinearlimit defined \
                     in table " // l_arraytable, l_logfile, verbose+) 
                 goto clean
-            } else nonlinlimit = real (tabpar.value)
+            } else {
+                nonlinlimit = real (tabpar.value)
+            }
 
             if (l_fl_correct) {
                 tabpar (table = tmparray, column = "coeff1", row = 1, format-)
@@ -1287,11 +1290,27 @@ begin
             delete (tmphead, verify-, >& "dev$null") 
 
             if (l_fl_correct) {
-                printf ("%7.5f %7.5f %7.5f\n", coeff1, coeff2, coeff3) \
+                # KL 20241218  These shenanigans are just so that the values
+                #  added to the header match between CL and PyRAF.  The rounding
+                #  of real is different for 0.5, CL up, PyRAF down.  The calculations
+                #  are done with the unfudged numbers.
+                #
+                # Ensure round up for 0.5 for format %7.5f
+                kwcoeff1 = coeff1
+                kwcoeff2 = coeff2
+                kwcoeff3 = coeff3
+                if (abs(frac(coeff1*100000) - 0.5) < 0.00001) 
+                    kwcoeff1 = nint(coeff1*100000 + 0.00001)/100000.
+                if (abs(frac(coeff2*100000) - 0.5) < 0.00001) 
+                    kwcoeff2 = nint(coeff2*100000 + 0.00001)/100000.
+                if (abs(frac(coeff3*100000) - 0.5) < 0.00001) 
+                    kwcoeff3 = nint(coeff3*100000 + 0.00001)/100000.
+
+                printf ("%7.5f %7.5f %7.5f\n", kwcoeff1, kwcoeff2, kwcoeff3) \
                     | scan (l_struct)
                 gemhedit (phu, "NONLINCR", l_struct,
                     "Non-linear correction applied")
-                if (debug) print (coeff1 // "," // coeff2 // "," // coeff3)
+                if (debug) print (kwcoeff1 // "," // kwcoeff2 // "," // kwcoeff3)
             }
 
 
