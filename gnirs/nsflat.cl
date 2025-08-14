@@ -2414,11 +2414,22 @@ begin
             if (l_rejtype != "none") {
                 printf ("%-8s= \'%-18s\' / %-s\n", "NSFLTREJ", l_rejtype, \
                     "Rejection algorithm used by NSFLAT", >> tmphead) 
+                # KL - ensure same real to str convertion between CL and PyRAF
+                if (INDEF != l_lthreshold) {
+                      printf("%.1f\n", l_lthreshold) | scan(tmpstr)
+                } else {
+                    tmpstr = str(l_lthreshold)
+                }
                 printf ("%-8s= \'%-18s\' / %-s\n", "NSFLTLTH", \
-                    str(l_lthreshold), "Lower threshold before combining", \
+                    tmpstr, "Lower threshold before combining", \
                     >> tmphead) 
+                if (INDEF != l_hthreshold) {
+                    printf("%.1f\n", l_hthreshold) | scan(tmpstr)
+                } else {
+                    tmpstr = str(l_hthreshold)
+                }
                 printf ("%-8s= \'%-18s\' / %-s\n", "NSFLTHTH", \
-                    str(l_hthreshold), "Upper threshold before combining", \
+                    tmpstr, "Upper threshold before combining", \
                     >> tmphead) 
                 printf ("%-8s= %20.5f / %-s\n", "NSFLTGRW", l_grow, \
                     "Radius for additional pixel rejection", >> tmphead) 
