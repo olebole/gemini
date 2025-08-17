@@ -69,8 +69,9 @@ c James: changed array sizes to *
 c declaration statements
 c      dimension xd(100), yd(100), zd(100), xi(1000), yi(1000), 
 c     :          zi(1000), iwk(4100), wk(800)
-      dimension xd(*), yd(*), zd(*), xi(*), yi(*), zi(*), dqi(*)
+      dimension xd(*), yd(*), zd(*), xi(*), yi(*), zi(*)
       dimension iwk(*), wk(*)
+      integer   dqi(*)
       common /idlc  / nit
       common /idpi  / itpv
       integer istat
