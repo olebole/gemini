@@ -103,6 +103,7 @@ begin
     real    rms_pos, rms_strehl, x_psf, y_psf
 
     char    tmpcoo, tmpdao, tmpime, tmpcd, tmpdat, tmpfit, tmpmom, tmpgra
+    char    tmptab
     char    tmpsubset, junk
     char    l_expression, s_image, l_section, junk1, junk2, t_image
     char    l_sciext, l_save, l_dettype
@@ -114,6 +115,8 @@ begin
 
     l_verbose = verbose
     l_image=image ; l_coords=coords ; l_psffile=psffile
+
+    tmptab = mktemp ("tmptab")
     
     cache ("tinfo")
     
@@ -1171,15 +1174,28 @@ finalselection:
         gemhedit (l_image, "MFWHM", tstat.median,
             "FWHM of PSF [arcsec], Moffat fit")
 
-    tstat (l_psffile//"_psf.fits", "eed50", outtable="", lowlim=INDEF,
-        highlim=INDEF)
-    # clean the measurement if enough objects
+    # KL: because nttools does not recognize INDEF correctly and lowlim
+    # does not seem to work as I need it to, we will use a tselect to
+    # reject the INDEF that are interpreted as zeros.  We will select
+    # on values just above zero.
+    tselect (l_psffile//"_psf.fits", tmptab, "eed50 > 0.000001")
+    tstat (tmptab, "eed50", outtable="", lowlim=INDEF, highlim=INDEF)
     if (tstat.nrows > 15 && l_fl_cleed) {
-        tstat (l_psffile//"_psf.fits", "eed50", outtable="", lowlim=INDEF,
+        tstat (tmptab, "eed50", outtable="", lowlim=INDEF,
             highlim=(1.5*tstat.median))
-        tstat (l_psffile//"_psf.fits", "eed50", outtable="", lowlim=INDEF,
+        tstat (tmptab, "eed50", outtable="", lowlim=INDEF,
             highlim=(1.5*tstat.median))
     }
+    
+    #tstat (l_psffile//"_psf.fits", "eed50", outtable="", lowlim=INDEF,
+    #    highlim=INDEF)
+    ## clean the measurement if enough objects
+    #if (tstat.nrows > 15 && l_fl_cleed) {
+    #    tstat (l_psffile//"_psf.fits", "eed50", outtable="", lowlim=INDEF,
+    #        highlim=(1.5*tstat.median))
+    #    tstat (l_psffile//"_psf.fits", "eed50", outtable="", lowlim=INDEF,
+    #        highlim=(1.5*tstat.median))
+    #}
     out_eed50 = tstat.median
     rms_eed50 = tstat.stddev
     if (l_fl_keep) {
@@ -1194,15 +1210,29 @@ finalselection:
         gemhedit (l_image, "EED50", tstat.median,
             "50-percent encircled energy diameter [arcsec]")
 
-    tstat (l_psffile//"_psf.fits", "eed85", outtable="", lowlim=INDEF,
-        highlim=INDEF)
-    # clean the measurement if enough objects
-    if (tstat.nrows>15 && l_fl_cleed) {
-        tstat (l_psffile//"_psf.fits", "eed85", outtable="", lowlim=INDEF,
+    # KL: because nttools does not recognize INDEF correctly and lowlim
+    # does not seem to work as I need it to, we will use a tselect to
+    # reject the INDEF that are interpreted as zeros.  We will select
+    # on values just above zero.
+    tselect (l_psffile//"_psf.fits", tmptab, "eed85 > 0.000001")
+    tstat (tmptab, "eed85", outtable="", lowlim=INDEF, highlim=INDEF)
+    if (tstat.nrows > 15 && l_fl_cleed) {
+        tstat (tmptab, "eed85", outtable="", lowlim=INDEF,
             highlim=(1.5*tstat.median))
-        tstat (l_psffile//"_psf.fits", "eed85", outtable="", lowlim=INDEF,
+        tstat (tmptab, "eed85", outtable="", lowlim=INDEF,
             highlim=(1.5*tstat.median))
     }
+    
+
+    #tstat (l_psffile//"_psf.fits", "eed85", outtable="", lowlim=INDEF,
+    #    highlim=INDEF)
+    ## clean the measurement if enough objects
+    #if (tstat.nrows>15 && l_fl_cleed) {
+    #    tstat (l_psffile//"_psf.fits", "eed85", outtable="", lowlim=INDEF,
+    #        highlim=(1.5*tstat.median))
+    #    tstat (l_psffile//"_psf.fits", "eed85", outtable="", lowlim=INDEF,
+    #        highlim=(1.5*tstat.median))
+    #}
     out_eed85 = tstat.median
     rms_eed85 = tstat.stddev
     if (l_fl_keep) {
