@@ -63,6 +63,7 @@ begin
     char    tmpcursor, tmplog1, tmplog2, tmptab, tmpdq, tmpblank, tmpmask
     char    tmpprjtag, tmpprjref, template
     char    cjunk
+    struct    shiftstr
     real    scale, x1, x2, y1, y2, corner, xstartoff
     real    cmin, cmax
     real    crpix, border, blur, rjunk
@@ -680,8 +681,10 @@ begin
 
             # restrict to 0.1 pix resoln
             l_shift = 0.1 * nint (10 * l_shift)
+            # KL: harmonize CL and PyRAF rounding.
+            printf ("%.1f\n",l_shift) | scan(shiftstr)
             printlog ("NSOFFSET: Final offset for " // imgin // " is " \
-                // l_shift // ".", l_logfile, l_verbose)
+                // shiftstr // ".", l_logfile, l_verbose)
         }
 
         if (l_fl_apply) {
