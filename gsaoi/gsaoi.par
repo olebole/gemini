@@ -3,4 +3,4 @@
 # Package parameters for the gsaoi package
  
 logfile,s,h,"gsaoi.log",,,"Logfile for tasks in the gsaoi package"
-version,s,h,"22Apr2024",,,"Package version date"
+version,s,h,"30Aug2024",,,"Package version date"

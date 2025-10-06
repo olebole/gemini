@@ -599,8 +599,8 @@ image_
             if (false) {
                 call printf("\n%s --> %s\n")
                 call pargstr(Memc[ip])
-                #call pargstr(IO_OPNAME(ia))
-                call pargi(IO_OPNAME(ia))
+                call pargstr(IO_OPNAME(ia))
+                #call pargi(IO_OPNAME(ia))
                 call flush(STDOUT)
             }
             
@@ -1129,16 +1129,9 @@ image_
 	    flags = 0
 	    if (rangecheck)
 		flags = or (flags, EV_RNGCHK)
-#REMOVE
-#call printf("it's here \n")
-#call flush(STDOUT)
-
     	    out = evvexpr (Memc[expr],
 		    locpr(ie_getop), ie, locpr(ie_fcn), ie, flags)
 
-#REMOVE
-#call printf("it's there \n")
-#call flush(STDOUT)
 	    # call memlog (".......... exit evvexpr ..........")
 
 	    # If the pixel type and line length of the output image are
@@ -1286,10 +1279,6 @@ begin
     
 	if (IS_LOWER(opname[1]) && opname[2] == EOS) {
 	    # Image operand.
-#REMOVE
-#call printf("it's in a %s\n")
-#call pargstr(opname)
-#call flush(STDOUT)
 
 	    io = NULL
 	    do i = 1, IE_NOPERANDS(ie) {
@@ -1323,9 +1312,6 @@ begin
             bphu = true
         }
 	    call salloc (param, SZ_FNAME, TY_CHAR)
-#REMOVE
-#call printf("it's in here B\n")
-#call flush(STDOUT)
 
 	    # Locate referenced symbolic image operand (e.g. "a").
 	    io = NULL
@@ -1415,10 +1401,6 @@ begin
 	    return
 
 	} else if (IS_UPPER(opname[1]) && opname[2] == EOS) {
-
-#REMOVE
-#call printf("it's in here C\n")
-#call flush(STDOUT)
 
 		# The current pixel coordinate [I,J,K,...].  The line coordinate
 

@@ -1,4 +1,4 @@
-.help gscut December2012 gemini.gmos
+.help gscut January2015 gemini.gmos
 .ih
 NAME
 gscut -- Cut GMOS MOS spectra into 2D pieces
@@ -80,7 +80,8 @@ if it is not equal to INDEF.
 .le
 .ls yadd = 0
 The additional length to add in the Y direction (the spatial direction) to 
-each end of every MOS slitlet region.  The units are unbinned pixels.
+each end of every MOS slitlet region (after any scaling done by
+\fIfl_oversize\fR). The units are unbinned pixels..
 .le
 .ls w2 = INDEF
 The upper wavelength limit of cut spectra in nanometers. If \fIwave_limit\fR is

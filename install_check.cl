@@ -1,4 +1,4 @@
-# Copyright(c) 2011-2017 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2011-2022 Association of Universities for Research in Astronomy, Inc.
 
 # The Gemini IRAF package requires a number of other external IRAF packages.
 # The Gemini IRAF package will not load if any of these packages are missing.
@@ -46,7 +46,7 @@ begin
         is_in_astroconda = yes
     }
 
-    # Check IRAF. The Gemini IRAF package requires IRAF v2.14.1.
+    # Check IRAF. The Gemini IRAF package requires IRAF v2.16.
     show version | scan (line)
     i = stridx ("V", line)
     j = stridx ("-", line)
@@ -219,13 +219,13 @@ begin
 
     # Check gemini
     if (access("gemini$gemini.par")) {
-        if (gemini.verno == "v1.14")
-            print ("gemini v1.14 installed. PASS") | \
+        if (gemini.verno == "v1.15")
+            print ("gemini v1.15 installed. PASS") | \
                 tee ("extern_check.log", out_type="text", append+)
         else {
             print ("gemini version: "//gemini.verno) | \
                 tee ("extern_check.log", out_type="text", append+)
-            print ("gemini package less than v1.14. Need to update. \
+            print ("gemini package less than v1.15. Need to update. \
                 FAIL") | tee ("extern_check.log", out_type="text", append+)
         }
     } else
