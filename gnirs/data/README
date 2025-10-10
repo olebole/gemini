@@ -53,10 +53,13 @@ pinholes-long-dense-north.lis  Pinhole positions at small spacing
                                data with long camera, new GNIRS North
 
                            GNIRS BPM files
-gnirs_2005sep24_bpm.fits       BPM file to use with old GNIRS South data
-gnirsn_2010oct12_bpm.fits      BPM file to use with new GNIRS North data
-gnirsn_2011apr07_bpm.fits      BPM file to use with new GNIRS North data
-gnirsn_2012dec05_bpm.fits      BPM file to use with new GNIRS North data
+gnirs_2005sep24_bpm.fits       BPM file to use with GNIRS South data
+gnirsn_2010oct12_bpm.fits      BPM file to use with GNIRS North data
+gnirsn_2011apr07_bpm.fits      BPM file to use with GNIRS North data
+gnirsn_2012dec05_bpm.fits      BPM file to use with GNIRS North data
+gnirsn_2022nov25_bpm.fits      BPM file to use with GNIRS North data
+gnirsn_2024apr23_bpm.fits      BPM file to use with GNIRS North data
+
 
                            Old GNIRS South MDF files
 gnirs-ifu-short-111-mdf2.fits

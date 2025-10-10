@@ -1,4 +1,4 @@
-#{ Copyright(c) 2000-2017 Association of Universities for Research in Astronomy, Inc.
+#{ Copyright(c) 2000-2025 Association of Universities for Research in Astronomy, Inc.
 #
 # Package script for the gemini package
 #
@@ -26,6 +26,7 @@
 #          May  10, 2022 KL     Release v1.15
 #          Apr  22, 2024 KL     Release v1.16
 #          Aug  30, 2024 KL     Release v1.16.1
+#          Oct  17, 2025 KL     Release v.17
 
 
 # There appear to be several issues related to the new image template
@@ -105,13 +106,16 @@ task f2.pkg             = f2$f2.cl
 task midir.pkg          = midir$midir.cl
 task gsaoi.pkg          = gsaoi$gsaoi.cl
 
+#set gemlocal            = "gemini$gemlocal/"
+#task gemlocal.pkg       = gemlocal$gemlocal.cl
+
 task $sed = $foreign
 hidetask sed
 
 if (motd) {
   print(" ")
   print("           +----------------- Gemini IRAF Package -----------------+")
-  print("           |            Version 1.16.1, August 30, 2024            |")
+  print("           |             Version 1.17, October 17, 2025            |")
   print("           |             Requires IRAF v2.18 or greater            |")
   print("           |                                                       |")
   print("           |             Gemini Observatory, Hilo, Hawaii          |")

@@ -1,11 +1,11 @@
-# Copyright(c) 2010-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2010-2025 Association of Universities for Research in Astronomy, Inc.
 
 # F2INFOIMAGING - Description of the tasks used to reduce FLAMINGOS-2 imaging
 # data 
 
 procedure f2infoimaging
 
-char version {"30Aug2024", prompt = "Package version date"}
+char version {"17Oct2025", prompt = "Package version date"}
 
 begin
 

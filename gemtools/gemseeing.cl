@@ -1,5 +1,5 @@
 # Copyright(c) 1997-2006 Inger Jorgensen
-# Copyright(c) 2000-2015 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2000-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure gemseeing(image)
 

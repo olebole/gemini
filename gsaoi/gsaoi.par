@@ -1,6 +1,6 @@
-# Copyright(c) 2012-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2012-2025 Association of Universities for Research in Astronomy, Inc.
 #
 # Package parameters for the gsaoi package
  
 logfile,s,h,"gsaoi.log",,,"Logfile for tasks in the gsaoi package"
-version,s,h,"30Aug2024",,,"Package version date"
+version,s,h,"17Oct2025",,,"Package version date"
