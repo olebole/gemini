@@ -1,4 +1,4 @@
-# Copyright(c) 2011-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2011-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure gsat (inimage, extension)
 

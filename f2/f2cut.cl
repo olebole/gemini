@@ -1,4 +1,4 @@
-# Copyright(c) 2012-2022 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2012-2025 Association of Universities for Research in Astronomy, Inc.
 
 # F2CUT - Cut spectroscopic FLAMINGOS-2 data
 # Full details of this task are given in the help file

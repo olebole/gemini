@@ -1,4 +1,4 @@
-# Copyright(c) 2004-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2004-2025 Association of Universities for Research in Astronomy, Inc.
 #
 # This code brought to you by acooke, 22 Nov 2003.
 

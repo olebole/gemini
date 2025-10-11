@@ -1,4 +1,4 @@
-# Copyright(c) 2006-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2006-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure ggdbhelper (inimage)
 

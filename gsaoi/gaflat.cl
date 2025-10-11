@@ -1,4 +1,4 @@
-# Copyright(c) 2010-2016 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2010-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure gaflat (inimages)
 

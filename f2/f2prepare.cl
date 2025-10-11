@@ -1,4 +1,4 @@
-# Copyright(c) 2010-2022 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2010-2025 Association of Universities for Research in Astronomy, Inc.
 
 # F2PREPARE - Prepare raw FLAMINGOS-2 data for reduction
 # Full details of this task are given in the help file

@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2011 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure gemoffsetlist (infiles, reffile, distance, age, targetlist, offsetlist) 
 

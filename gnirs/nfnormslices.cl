@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure nfnormslices (ifuflats, output) 
 

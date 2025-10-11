@@ -1,4 +1,4 @@
-# Copyright(c) 2014-2015 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2014-2025 Association of Universities for Research in Astronomy, Inc.
 
 ######################################################
 procedure gsscatsub(inimages)

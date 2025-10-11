@@ -1,4 +1,4 @@
-# Copyright(c) 2004-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2004-2025 Association of Universities for Research in Astronomy, Inc.
 
 # Initial version: acooke 27 aug 2004
 
