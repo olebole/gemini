@@ -970,10 +970,6 @@ begin
                         table " // l_arraytable, l_logfile, verbose+) 
                     goto clean
                 } else coeff1 = real (tabpar.value)
-                #} else {
-                #    printf(tabpar.value)
-                #    printf(tabpar.value) | scan(coeff1)
-                #}
 
                 tabpar (table = tmparray, column = "coeff2", row = 1, format-)
                 if (tabpar.undef) {
