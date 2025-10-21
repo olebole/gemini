@@ -1,4 +1,4 @@
-# Copyright(c) 2004-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2004-2025 Association of Universities for Research in Astronomy, Inc.
 #
 # This code brought to you by acooke, 22 Nov 2003.
 
@@ -455,7 +455,7 @@ begin
 
     tabpar (table = tmprowtable, column = "lambda", row = 1, format-)
     lambda = INDEF
-    if ("INDEF" != tabpar.value) lambda = real (tabpar.value)
+    if ("INDEF" != tabpar.value && 0. != real(tabpar.value)) lambda = real (tabpar.value)
     tabpar (table = tmprowtable, column = "delta", row = 1, format-)
     delta = real (tabpar.value)
     tabpar (table = tmprowtable, column = "resoln", row = 1, format-)
@@ -463,7 +463,7 @@ begin
     tabpar (table = tmprowtable, column = "cradius", row = 1, format-)
     cradius = INDEF
 
-    if ("INDEF" != tabpar.value) cradius = real (tabpar.value)
+    if ("INDEF" != tabpar.value && 0. != real(tabpar.value)) cradius = real (tabpar.value)
     if (isindef (lambda)) chlambda = "INDEF"
     else chlambda = str (lambda)
     if (isindef (cradius)) chcradius = "INDEF"

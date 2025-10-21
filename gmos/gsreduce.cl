@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure gsreduce(inimages)
 
@@ -1191,8 +1191,8 @@ begin
             } else {
                 imrename (outimg, tempim2, verbose-)
                 gsscatsub(tempim2, outimages=outimg, nfind=l_sc_nfind,
-                    column=l_sc_column, t_order=l_sc_torder, order1=l_sc_order1,
-                    sample1=l_sc_sample1, order2=l_sc_order2,
+                    column=l_sc_column, t_order=l_sc_torder, sp_order=l_sc_order1,
+                    sample1=l_sc_sample1, disp_order=l_sc_order2,
                     niterate2=l_sc_niterate2, database="database",
                     fl_inter=l_fl_inter, fl_display-, fl_vardq=l_fl_vardq,
                     logfile=l_logfile, verbose=l_verbose)

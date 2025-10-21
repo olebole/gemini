@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure nsflat (lampson) 
 
@@ -109,6 +109,7 @@ begin
     char    l_key_section = ""
     char    l_key_exptime = ""
     char    l_key_arrayid = ""
+    char    l_key_controllerid = ""
     char    l_key_filter = ""
     char    l_key_gain = ""
     char    l_key_ron = ""
@@ -162,7 +163,7 @@ begin
     char    tmpsubsec, tmpnorm, tmpfullnorm, imgmdf, tmpdiv, tmpdarklist
     struct  sdate, sline
     bool    cut, cutdarks, mdfdarks, dispaxis_copy
-    char    arrayid
+    char    arrayid, ctrlid
     int     apline, florder, apthresh, apupper, aplower, ipeak
     char    apsample, tracename, sdsample, bgsample, obsmode
     char    fpmask, decker, prism, search, title[2], secn, statline
@@ -256,6 +257,8 @@ begin
     if ("" == l_key_filter) badhdr = badhdr + " key_filter"
     junk = fscan (nsheaders.key_arrayid, l_key_arrayid)
     if ("" == l_key_arrayid) badhdr = badhdr + " key_arrayid"
+    junk = fscan (nsheaders.key_arrayid, l_key_arrayid)
+    # okay if not found
     junk = fscan (nsheaders.key_gain, l_key_gain)
     if ("" == l_key_gain) badhdr = badhdr + " key_gain"
     junk = fscan (nsheaders.key_ron, l_key_ron)
@@ -1345,6 +1348,17 @@ begin
             goto clean
         }
         arrayid = keypar.value
+        if ("" != l_key_controllerid) {
+            keypar (phu, l_key_controllerid, silent+)
+            ctrlid = ""
+            if (keypar.found) {
+                ctrlid = keypar.value
+                arrayid = arrayid//"_"//ctrlid
+                printlog ("NSFLAT: full arrayid "// arrayid, \
+                    l_logfile, l_verbose)
+            }
+        }
+
         if (debug) print ("arrayid: " // arrayid)
 
     }
@@ -2400,11 +2414,22 @@ begin
             if (l_rejtype != "none") {
                 printf ("%-8s= \'%-18s\' / %-s\n", "NSFLTREJ", l_rejtype, \
                     "Rejection algorithm used by NSFLAT", >> tmphead) 
+                # KL - ensure same real to str convertion between CL and PyRAF
+                if (INDEF != l_lthreshold) {
+                      printf("%.1f\n", l_lthreshold) | scan(tmpstr)
+                } else {
+                    tmpstr = str(l_lthreshold)
+                }
                 printf ("%-8s= \'%-18s\' / %-s\n", "NSFLTLTH", \
-                    str(l_lthreshold), "Lower threshold before combining", \
+                    tmpstr, "Lower threshold before combining", \
                     >> tmphead) 
+                if (INDEF != l_hthreshold) {
+                    printf("%.1f\n", l_hthreshold) | scan(tmpstr)
+                } else {
+                    tmpstr = str(l_hthreshold)
+                }
                 printf ("%-8s= \'%-18s\' / %-s\n", "NSFLTHTH", \
-                    str(l_hthreshold), "Upper threshold before combining", \
+                    tmpstr, "Upper threshold before combining", \
                     >> tmphead) 
                 printf ("%-8s= %20.5f / %-s\n", "NSFLTGRW", l_grow, \
                     "Radius for additional pixel rejection", >> tmphead) 

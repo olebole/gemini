@@ -1,4 +1,4 @@
-# Copyright(c) 2000-2022 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2000-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure nssdist (inimages) 
 
@@ -93,6 +93,7 @@ begin
     char    l_var_ext = ""
     char    l_dq_ext = ""
     char    l_key_arrayid = ""
+    char    l_key_controllerid = ""
     char    l_key_prism = ""
     char    l_key_decker = ""
     char    l_key_fpmask = ""
@@ -104,7 +105,7 @@ begin
     char    l_units, l_outspectra, l_prefix, l_intemp, l_outtemp, tmpinlist
     char    tmpphu, l_outsec, keyfound, s_inter, s_dbwrite, tmpname, destname
     char    l_temp, img, imgout, sec, badhdr, phu, tmpcoordlist, tmphead
-    char    tmpshiftcoord, tmpfakedin, offkey, arrayid, prism, decker, fpmask
+    char    tmpshiftcoord, tmpfakedin, offkey, arrayid, ctrlid, prism, decker, fpmask
     char    aprow, search, secn, subsec, unused 
     bool    l_fl_trimmed, usetable, finalwarn, usecentre, l_flsetarray
     bool    l_fl_specsec, fl_newout, f2, intdbg 
@@ -192,6 +193,8 @@ begin
     if ("" == l_dq_ext) badhdr = badhdr + " dq_ext"
     junk = fscan (  nsheaders.key_arrayid, l_key_arrayid)
     if ("" == l_key_arrayid) badhdr = badhdr + " key_arrayid"
+    junk = fscan (  nsheaders.key_controllerid, l_key_controllerid)
+    # okay if not found.
     junk = fscan (  nsheaders.key_prism, l_key_prism)
     if ("" == l_key_prism) badhdr = badhdr + " key_prism"
     junk = fscan (  nsheaders.key_decker, l_key_decker)
@@ -568,6 +571,17 @@ begin
                 // phu // ".", l_logfile, verbose+)
         }
     }
+    if ("" != l_key_controllerid) {
+        keypar (phu, l_key_controllerid, silent+)
+        ctrlid = ""
+        if (keypar.found) {
+            ctrlid = keypar.value
+            arrayid = arrayid//"_"//ctrlid
+            printlog ("NSSDIST: full arrayid "// arrayid, \
+                l_logfile, l_verbose)
+        }
+    }
+
     if (intdbg) print ("arrayid: " // arrayid)
 
     # Do the work

@@ -1,4 +1,4 @@
-# Copyright(c) 2010-2022 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2010-2025 Association of Universities for Research in Astronomy, Inc.
 
 # F2PREPARE - Prepare raw FLAMINGOS-2 data for reduction
 # Full details of this task are given in the help file
@@ -655,11 +655,11 @@ begin
 
         # The well depth (l_well) is in electrons. The gain (l_gain) is in
         # electrons / ADU. Therefore, the saturation (l_sat) is in ADU. 
-        l_sat = int (l_well/l_gain)
+        l_sat = nint (l_well/l_gain)
         if (l_fl_correct)
-            l_linlimit = int (l_sat*l_linearlimit)
+            l_linlimit = nint (l_sat*l_linearlimit)
         else
-            l_linlimit = int (l_sat*l_nonlinlimit)
+            l_linlimit = nint (l_sat*l_nonlinlimit)
 
 	if (alreadyfixed[i]) {
             # Copy SCI plane of already-prepared image

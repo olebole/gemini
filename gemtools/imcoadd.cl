@@ -466,23 +466,23 @@ begin
 
         # ----
 
-        if (n_files==1 && n_fl_find && access(n_inim//"_pos") && \
-            !n_fl_overwrite ) {
+        if (n_files==1 && n_fl_find && access(n_inim//"_pos") && !n_fl_overwrite ) {
             printlog("ERROR - IMCOADD: Output file "//n_inim//"_pos exists",\
                 l_logfile, yes)
             goto crash
         } else if (n_files==1 && n_fl_find && access(n_inim//"_pos") && \
-            n_fl_overwrite ) 
+            n_fl_overwrite ) { 
             delete(n_inim//"_pos",verify-)
+        }
 
-        if (n_files>1 && n_fl_map && access(n_inim//"_pos") && \
-            !n_fl_overwrite ) {
+        if (n_files>1 && n_fl_map && access(n_inim//"_pos") && !n_fl_overwrite ) {
             printlog("ERROR - IMCOADD: Output file "//n_inim//"_pos exists",\
                 l_logfile, yes)
             goto crash
         } else if (n_files>1 && n_fl_map && access(n_inim//"_pos") && \
-            n_fl_overwrite ) 
+            n_fl_overwrite ) {
             delete(n_inim//"_pos",verify-)
+        }
 
         if (n_fl_map && (access(n_inim//"_cen") || \
             access(n_inim//"_trn")) && !n_fl_overwrite ) {
@@ -490,15 +490,17 @@ begin
                 "_cen and/or "//n_inim//"_trn exist",l_logfile,yes)
             goto crash
         } else if (n_fl_map && (access(n_inim//"_cen") || \
-            access(n_inim//"_trn") ) && n_fl_overwrite) 
+            access(n_inim//"_trn") ) && n_fl_overwrite) {
             delete(n_inim//"_cen,"//n_inim//"_trn", verify-, >>& "dev$null")
+        }
 
         if (n_fl_trn && imaccess(n_inim//"_trn") && !n_fl_overwrite ) {
             printlog("ERROR - IMCOADD: Output image "//n_inim//"_trn exists",\
                 l_logfile, yes)
             goto crash
-        } else if (n_fl_trn && imaccess(n_inim//"_trn") && n_fl_overwrite )
+        } else if (n_fl_trn && imaccess(n_inim//"_trn") && n_fl_overwrite ) {
             imdelete(n_inim//"_trn",verify-)
+        }
 
         # Check ron and gain in image
         imgets(n_inim//l_zero_ext, n_key_ron, >>& "dev$null")

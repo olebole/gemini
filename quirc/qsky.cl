@@ -1,4 +1,4 @@
-# Copyright(c) 2000-2012 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2000-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure qsky(inimages, outimage)
 
@@ -399,7 +399,7 @@ begin
             # maskfactor.
             #
             # Make the coordinate file an STSDAS table
-            pconvert(tmpimg//".coo", tmpcoo//".tab", "*", expr=yes, append-)
+            pconvert(tmpimg//".coo", tmpcoo//".fits", "*", expr=yes, append-)
             tinfo(tmpcoo, >>& "dev$null")
 
             if (tinfo.nrows < 1) l_fl_objects=no

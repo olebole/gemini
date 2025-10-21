@@ -1,4 +1,4 @@
-# Copyright(c) 2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2024-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure nfapsum (inimages)
 
@@ -252,19 +252,19 @@ begin
 
             # Convert bad pixels to 0 (& count them in the "DQ", only within
             # the illuminated area):
-            imexpr (tmpexpr//"a", tmpsci, a=sciext, b=varext, c=dqext,
+            imexpr (tmpexpr//"a", tmpsci, sciext, varext, dqext,
                     refim="a", outtype="ref", verbose-)
             if (incvar)
-                imexpr (tmpexpr//"b", tmpvar, a=sciext, b=varext, c=dqext,
+                imexpr (tmpexpr//"b", tmpvar, sciext, varext, dqext,
                     refim="b", outtype="ref", verbose-)
             if (incdq)
-                imexpr (dqexpr, tmpbad, a=sciext, b=varext, c=dqext,
+                imexpr (dqexpr, tmpbad, sciext, varext, dqext,
                     refim="c", outtype="ref", verbose-)
 
             # Flag which pixels were included (the input images only have to
             # exist if used in the expression, which has to include "a" in
             # order to use it as the reference and guarantee the right dims):
-            imexpr (tmpexpr//"0*a + 1", tmpcount, a=sciext, b=varext, c=dqext,
+            imexpr (tmpexpr//"0*a + 1", tmpcount, sciext, varext, dqext,
                 refim="a", outtype="int", verbose-)
 
             # Integrate over spatial axis, if applicable, to get a 1D spec:
@@ -299,7 +299,7 @@ begin
             if (incdq) {
                 imexpr ("(a > 0 ? "//incomplete//" : 0) | \
                          (b > 0 ? 0 : "//corners//")",
-                    tmpdq1d, a=tmpbad1d, b=tmpcount1d, refim="a",
+                    tmpdq1d, tmpbad1d, tmpcount1d, refim="a",
                     outtype="ushort", verbose-)
             }
 
@@ -321,7 +321,7 @@ begin
                 if (incdq) {
                     imdelete (tmpbad1d, verify-, >& "dev$null")
                     imexpr ("c > 0 ? a & ~"//corners//" : a | b", tmpbad1d,
-                        a=tmpoutdq, b=tmpdq1d, c=tmpcount1d, refim="a",
+                        tmpoutdq, tmpdq1d, tmpcount1d, refim="a",
                         outtype="ref", verbose-)
                     imdelete (tmpoutdq, verify-, >& "dev$null")
                     imcopy (tmpbad1d, tmpoutdq, verbose-)
@@ -350,16 +350,16 @@ begin
     # imstat (tmpoutmsk, fields="max", lower=INDEF, upper=INDEF, nclip=0,
     #     format-, cache-) | scan (maxpix)
     imexpr ("a", tmpout//"["//l_sci_ext//",1,append]",
-        a=tmpoutsci, b=tmpoutvar, c=tmpoutdq, refim="a", outtype="ref",
+        tmpoutsci, tmpoutvar, tmpoutdq, refim="a", outtype="ref",
         verbose-)
     if (incvar) {
         imexpr ("b", tmpout//"["//l_var_ext//",1,append]",
-            a=tmpoutsci, b=tmpoutvar, c=tmpoutdq, refim="b", outtype="ref",
+            tmpoutsci, tmpoutvar, tmpoutdq, refim="b", outtype="ref",
             verbose-)
     }
     if (incdq) {
         imexpr ("c", tmpout//"["//l_dq_ext//",1,append]",
-            a=tmpoutsci, b=tmpoutvar, c=tmpoutdq, refim="c", outtype="ref",
+            tmpoutsci, tmpoutvar, tmpoutdq, refim="c", outtype="ref",
             verbose-)
     }
 

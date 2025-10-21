@@ -1,4 +1,4 @@
-# Copyright(c) 2010-2016 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2010-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure gaflat (inimages)
 
@@ -178,9 +178,9 @@ begin
     int num_off_types = 2     # Number of flat types which require subtracting ON - OFF
     int num_filt_types = 15   # Number of filters which require subtracting ON - OFF
     char off_types[2]         # Types of flat field which require subtracting ON - OFF
+    char filt_types[2,15]     # [OFF_TYPE, FILTER]
     off_types[1] = "GCAL"
     off_types[2] = "DOME"
-    char filt_types[2,15]     # [OFF_TYPE, FILTER]
     filt_types[1, 1] = "ALL"  # All GCAL flats must subtract ON - OFF
     filt_types[2, 1] = "H_G1103"
     filt_types[2, 2] = "Kprime_G1104"

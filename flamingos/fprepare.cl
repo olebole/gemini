@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2009 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure fprepare(inimages)
 
@@ -447,11 +447,11 @@ begin
             if (abs(l_biasvolt-l_shallowbias) < 0.05) {
                 l_gain=l_gainspec
                 l_ron=(l_ronrefspec*sqrt(l_coadds)) / (sqrt(l_lnrs)*sqrt(l_ndavgs))
-                l_sat=int(l_fullwell*l_coadds/l_gain)
+                l_sat=nint(l_fullwell*l_coadds/l_gain)
             } else if (abs(l_biasvolt-l_deepbias) < 0.05) {
                 l_gain=l_gainimg
                 l_ron=(l_ronrefimg*sqrt(l_coadds)) / (sqrt(l_lnrs)*sqrt(l_ndavgs))
-                l_sat=int(l_fullwell*l_coadds/l_gain)
+                l_sat=nint(l_fullwell*l_coadds/l_gain)
             } else {
                 printlog("ERROR   - FPREPARE: Cannot determine saturation \
                     level from bias voltage.",l_logfile,verbose+)
@@ -459,7 +459,7 @@ begin
                 goto clean
             }
 
-            l_linlimit=int(l_sat*l_linear)
+            l_linlimit=nint(l_sat*l_linear)
 
             # Fix the data if number of non-destructive reads > 1
             if ((l_lnrs != 1) && (!alreadyfixed[i])) {

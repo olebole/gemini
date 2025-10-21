@@ -1,4 +1,4 @@
-# Copyright(c) 2001-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2001-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure nfnormslices (ifuflats, output) 
 
@@ -522,7 +522,7 @@ begin
 
         # Mask unilluminated regions for imstat:
         imdelete (tmpimg, verify-, >& "dev$null")
-        imexpr("b & 249 ? -99999. : a", tmpimg, a=img, b=dqimg, verbose-)
+        imexpr("b & 249 ? -99999. : a", tmpimg, img, dqimg, verbose-)
 
         imstat (tmpimg//sect, fields="midpt,stddev", lower=0., upper=INDEF, \
             nclip=0, lsigma=3, usigma=3, binwidth=0.1, format-,
@@ -571,14 +571,14 @@ begin
             print ("scaling flat")
         }
         imdelete (tmpimg, verify-, >& "dev$null")
-        imexpr("b & 8 ? 0. : a * c", tmpimg, a=ssrc, b=dqsrc, c=correcn,
+        imexpr("b & 8 ? 0. : a * c", tmpimg, ssrc, dqsrc, correcn,
                refim="a", outtype="ref", verbose-)
         imcopy (tmpimg, sdest, >& "dev$null")
 
         if (havedqvar) {
             if (debug) print ("scaling var")
             imdelete (tmpimg, verify-, >& "dev$null")
-            imexpr ("b & 8 ? 0. : a * c*c", tmpimg, a=vsrc, b=dqsrc, c=correcn,
+            imexpr ("b & 8 ? 0. : a * c*c", tmpimg, vsrc, dqsrc, correcn,
                     refim="a", outtype="ref", verbose-)
             imcopy (tmpimg, vdest, >& "dev$null")
 

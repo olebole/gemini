@@ -1,4 +1,4 @@
-# Copyright(c) 2003-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2003-2025 Association of Universities for Research in Astronomy, Inc.
 #
 # Package script for the gnirs package
 #
@@ -19,6 +19,7 @@
 #          Jun   8, 2022 KL     Release v1.15
 #          Apr  22, 2024 KL     Release v1.16
 #          Aug  30, 2024 KL     Release v1.16.1
+#          Oct  17, 2025 KL     Release v1.17
 #
 # load necessary packages - if anything else than loaded
 # by gemini should be necessary

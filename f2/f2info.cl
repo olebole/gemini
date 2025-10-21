@@ -1,10 +1,10 @@
-# Copyright(c) 2010-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2010-2025 Association of Universities for Research in Astronomy, Inc.
 
 # F2INFO - Generic information on FLAMINGOS-2 data and reduction
 
 procedure f2info
 
-char version {"30Aug2024", prompt = "Package version date"}
+char version {"17Oct2025", prompt = "Package version date"}
 
 begin
 

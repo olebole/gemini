@@ -1,4 +1,4 @@
-# Copyright(c) 2002-2011 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2002-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure gemoffsetlist (infiles, reffile, distance, age, targetlist, offsetlist) 
 
@@ -545,8 +545,8 @@ begin
         # ugly hack...)
 
         if (use_wcs && "" != l_key_xoff && "" != l_key_yoff) {
-            dx = (int (dx*100) ) /100.
-            dy = (int (dy*100) ) /100.
+            dx = (nint (dx*100) ) /100.
+            dy = (nint (dy*100) ) /100.
             gemhedit (img // "[0]", "GOFFREF", ref, \
                 "GEMOFFSETLIST spatial reference image") 
             gemhedit (img // "[0]", l_key_xoff, dx, \

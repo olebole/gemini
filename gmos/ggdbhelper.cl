@@ -1,4 +1,4 @@
-# Copyright(c) 2006-2024 Association of Universities for Research in Astronomy, Inc.
+# Copyright(c) 2006-2025 Association of Universities for Research in Astronomy, Inc.
 
 procedure ggdbhelper (inimage)
 
@@ -90,7 +90,7 @@ begin
         } else if (obsdate < 1125014400) {   # Before 26 Aug, 2015
             gaindb = "gmos$data/gmosamps-20150826.dat"
         } else if (obsdate < 1172361600) {   # Before 24 Feb, 2017
-            gaindb = "gmos$data/gmosamps-20240224.dat"
+            gaindb = "gmos$data/gmosamps-20170224.dat"
         } else if (obsdate < 1386979200) {   # Before 14 Dec, 2023
             gaindb = "gmos$data/gmosamps-20231214.dat"
         } else {                    # Current default
