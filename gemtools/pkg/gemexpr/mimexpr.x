@@ -600,6 +600,7 @@ image_
                 call printf("\n%s --> %s\n")
                 call pargstr(Memc[ip])
                 call pargstr(IO_OPNAME(ia))
+                #call pargi(IO_OPNAME(ia))
                 call flush(STDOUT)
             }
             
