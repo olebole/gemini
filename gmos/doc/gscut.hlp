@@ -50,24 +50,11 @@ Propagate variance and data quality planes? If \fIfl_vardq\fR =yes then GSCUT
 will create a new variance and data quality plane for each cut spectrum using 
 an approximation for variance = (readnoise)^2 + (science plane)/(detector gain)
 .le
-.ls fl_oversize = yes
-Scale the slit lengths by 1.05x when cutting? This should normally no
-longer be necessary when using a gradient image (\fIgradimage\fR) to find
-the edges precisely, but for the time being the historical default of "yes"
-has been preserved for backwards compatibility; this is likely to change to
-"no" in a future release. If the user changes this parameter, the value of 
-\fIgsskysub.fl_oversize\fR should be changed likewise. This option is
-ignored when using a \fIrefimage\fR.
-.le
 .ls gratingdb = "gmos$data/GMOSgratings.dat"
 Database file with GMOS grating information, including wavelength interval.
 .le
 .ls filterdb = "gmos$data/GMOSfilters.dat"
 Database file with GMOS filter information, including wavelength range.
-.le
-.ls bpmfile = "gmos$data/chipgaps.dat"
-Database file containing information on the location of the gaps between the 
-detectors.
 .le
 .ls gradimage = ""
 Gradient image to use for identifying slit edges. This should normally be a 
@@ -94,7 +81,7 @@ if it is not equal to INDEF.
 .ls yadd = 0
 The additional length to add in the Y direction (the spatial direction) to 
 each end of every MOS slitlet region (after any scaling done by
-\fIfl_oversize\fR). The units are unbinned pixels.
+\fIfl_oversize\fR). The units are unbinned pixels..
 .le
 .ls w2 = INDEF
 The upper wavelength limit of cut spectra in nanometers. If \fIwave_limit\fR is
